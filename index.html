@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>广义黎曼猜想的 Lean 证明 · 中文导读</title>
+<meta name="description" content="基于 lsernau/grh-lean 精简版的形式化证明导读：大学生通俗版、逐引理详解与本机验证报告。">
+<style>
+:root{--ink:#1f2328;--sub:#57606a;--line:#d8dee4;--bg:#ffffff;--soft:#f6f8fa;--accent:#0969da;--accent2:#8250df}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header .brand{font-weight:700;font-size:17px;letter-spacing:.02em}
+header .brand span{color:var(--accent)}
+header .meta{color:var(--sub);font-size:13px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1400px;margin:0 auto}
+nav{position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;border-right:1px solid var(--line);padding:22px 16px 40px 22px;font-size:14px}
+nav .group{margin-bottom:26px}
+nav .group h4{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sub)}
+nav a.doc{display:block;padding:9px 12px;border-radius:6px;color:var(--ink);font-weight:600;margin-bottom:4px;cursor:pointer}
+nav a.doc:hover{background:var(--soft);text-decoration:none}
+nav a.doc.active{background:rgba(9,105,218,.09);color:var(--accent)}
+nav .toc a{display:block;padding:3px 12px;color:var(--sub);border-left:2px solid transparent}
+nav .toc a.lvl1{font-weight:600;color:var(--ink);margin-top:8px}
+nav .toc a:hover{color:var(--accent);border-left-color:var(--accent);text-decoration:none}
+main{min-width:0;padding:34px 48px 100px;max-width:1000px}
+.docpage{display:none}
+.docpage.active{display:block}
+.docpage h1{font-size:30px;line-height:1.35;margin:0 0 8px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.docpage h2{font-size:23px;margin:42px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.docpage h3{font-size:18px;margin:28px 0 10px}
+.docpage h4{font-size:16px;margin:22px 0 8px}
+p{margin:12px 0}
+blockquote{margin:16px 0;padding:12px 18px;background:var(--soft);border-left:4px solid var(--accent2);border-radius:0 6px 6px 0;color:#3b4046}
+blockquote p{margin:4px 0}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:14px 18px;overflow:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+code{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:rgba(175,184,193,.2);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px;display:block;overflow:auto}
+th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#fbfcfd}
+ul,ol{padding-left:26px;margin:12px 0}
+li{margin:5px 0}
+hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+.banner{background:linear-gradient(135deg,#f0f6ff,#faf5ff);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:30px}
+.banner h1{font-size:26px;border:0;padding:0;margin:0 0 8px}
+.banner p{margin:4px 0;color:var(--sub);font-size:14px}
+.banner .badges{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 11px;font-size:12px;color:var(--sub)}
+.badge.ok{border-color:#1a7f37;color:#1a7f37}
+.download{display:inline-block;font-size:13px;margin-top:12px}
+.topbar{display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.topbar .tag{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+footer{border-top:1px solid var(--line);color:var(--sub);font-size:13px;padding:22px 48px;text-align:center}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 20px 60px}header{padding:12px 18px}.toc{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">GRH <span>Lean 证明</span> · 中文导读</div>
+  <div class="meta">基于 lsernau/grh-lean（grh-compact） · 三份文档 · 静态离线可读</div>
+</header>
+<div class="layout">
+  <nav><div class="group"><h4>文档</h4><a class="doc" data-target="intro" href="#intro">通俗导读</a><div class="toc" data-for="intro" style="display:none"><a class="lvl1" href="#广义黎曼猜想的机器证明">广义黎曼猜想的机器证明</a><a class="lvl2" href="#一份大学生也能读懂的导读">——一份大学生也能读懂的导读</a><a class="lvl2" href="#十分钟速读">十分钟速读</a><a class="lvl1" href="#第一部分-问题本身">第一部分　问题本身</a><a class="lvl2" href="#1-1-素数为什么难对付">1.1 素数为什么难对付</a><a class="lvl2" href="#1-2-ζ-函数与那条神秘的竖线">1.2 ζ 函数与那条神秘的竖线</a><a class="lvl2" href="#1-3-广义版本-把-ζ-换成-l-函数">1.3 广义版本：把 ζ 换成 L 函数</a><a class="lvl2" href="#1-4-这次的-新闻-到底是什么">1.4 这次的"新闻"到底是什么</a><a class="lvl1" href="#第二部分-证明的骨架">第二部分　证明的骨架</a><a class="lvl2" href="#2-1-起点-反证法">2.1 起点：反证法</a><a class="lvl2" href="#2-2-关键翻译-零点-素数偏差">2.2 关键翻译：零点 ↔ 素数偏差</a><a class="lvl2" href="#2-3-全景图">2.3 全景图</a><a class="lvl1" href="#第三部分-逐站旅行">第三部分　逐站旅行</a><a class="lvl2" href="#第-1-站-准备尺度-为什么需要一大堆参数">第 1 站：准备尺度——为什么需要一大堆参数</a><a class="lvl2" href="#第-2-站-几何舞台-把数论变成量体积">第 2 站：几何舞台——把数论变成量体积</a><a class="lvl2" href="#第-3-站-三块拼图-定理-a-b-c">第 3 站：三块拼图——定理 A / B / C</a><a class="lvl2" href="#第-4-站-选一个好点-从差分到单点">第 4 站：选一个好点——从差分到单点</a><a class="lvl2" href="#第-5-站-landau-判别-从素数误差到无零点">第 5 站：Landau 判别——从素数误差到无零点</a><a class="lvl2" href="#第-6-站-收尾-从-grh-到-rh">第 6 站：收尾——从 GRH 到 RH</a><a class="lvl1" href="#第四部分-你需要什么数学背景">第四部分：你需要什么数学背景</a><a class="lvl2" href="#4-1-大学生已经学过的-够看懂-80-的框架">4.1 大学生已经学过的（够看懂 80% 的框架）</a><a class="lvl2" href="#4-2-需要补一点才能读懂-为什么-的">4.2 需要补一点才能读懂"为什么"的</a><a class="lvl2" href="#4-3-可以放心当黑箱的">4.3 可以放心当黑箱的</a><a class="lvl1" href="#第五部分-关于-机器证明-的诚实话">第五部分：关于"机器证明"的诚实话</a><a class="lvl2" href="#5-1-lean-到底验证了什么">5.1 Lean 到底验证了什么</a><a class="lvl2" href="#5-2-lean-没有验证什么">5.2 Lean 没有验证什么</a><a class="lvl2" href="#5-3-所以-该怎么看待这件事">5.3 所以，该怎么看待这件事？</a><a class="lvl1" href="#第六部分-术语小词典">第六部分　术语小词典</a><a class="lvl1" href="#附录-与详细版的对应关系">附录　与详细版的对应关系</a></div><a class="doc" data-target="detail" href="#detail">逐引理详解</a><div class="toc" data-for="detail" style="display:none"><a class="lvl1" href="#广义黎曼猜想的-lean-证明-逐引理详解">《广义黎曼猜想的 Lean 证明》逐引理详解</a><a class="lvl2" href="#目录">目录</a><a class="lvl1" href="#第-0-章-导论-定理-方法-信任边界">第 0 章　导论：定理、方法、信任边界</a><a class="lvl2" href="#0-1-这份证明证明了什么">0.1 这份证明证明了什么</a><a class="lvl2" href="#0-2-证明的总路线">0.2 证明的总路线</a><a class="lvl2" href="#0-3-如何-信任-以及本文的定位">0.3 如何"信任"以及本文的定位</a><a class="lvl1" href="#第-1-章-尺度系统与数据构造">第 1 章　尺度系统与数据构造</a><a class="lvl2" href="#1-1-固定参数-parameters-data-different-lean-21-28">1.1 固定参数 Parameters（Data/Different.lean:21–28）</a><a class="lvl2" href="#1-2-数据记录-data-p-与尺度层次">1.2 数据记录 Data P 与尺度层次</a><a class="lvl2" href="#1-3-核心机制-haslogbound-按对数指数比较单项式">1.3 核心机制：HasLogBound——按对数指数比较单项式</a><a class="lvl2" href="#1-4-关键量定义-跨文件汇总">1.4 关键量定义（跨文件汇总）</a><a class="lvl1" href="#第-2-章-几何图像-columns-rows-theta-lift-与夹逼">第 2 章　几何图像：columns、rows、theta lift 与夹逼</a><a class="lvl2" href="#2-1-四个角色">2.1 四个角色</a><a class="lvl2" href="#2-2-被夹逼的量">2.2 被夹逼的量</a><a class="lvl2" href="#2-3-两个关键恒等式-seesaw-与-exchange">2.3 两个关键恒等式（seesaw 与 exchange）</a><a class="lvl1" href="#第-3-章-定理-a-短形式-short-forms">第 3 章　定理 A：短形式（short forms）</a><a class="lvl2" href="#3-1-三个核心记号-shortandenough-lean-32-42">3.1 三个核心记号（ShortAndEnough.lean:32–42）</a><a class="lvl2" href="#3-2-引理-data-heightperrow_le-shortandenough-lean-48-70-水平-n-支付-m-个-excess">3.2 引理：Data.heightPerRow_le（ShortAndEnough.lean:48–70）——水平 N 支付 m 个 excess</a><a class="lvl2" href="#3-3-引理-exists_rat_log_eq_and_padic_norm_eq-shortandenough-lean-21-26-构造-除数-q">3.3 引理：exists_rat_log_eq_and_padic_norm_eq（ShortAndEnough.lean:21–26）——构造"除数 q"</a><a class="lvl2" href="#3-4-引理-data-short_forms-定理-a-本体-shortandenough-lean-138-168">3.4 引理：Data.short_forms（定理 A 本体，ShortAndEnough.lean:138–168）</a><a class="lvl2" href="#3-5-定理-a-的支撑引理-逐条速览">3.5 定理 A 的支撑引理（逐条速览）</a><a class="lvl1" href="#第-4-章-定理-b-足够的形式-enough-forms">第 4 章　定理 B：足够的形式（enough forms）</a><a class="lvl2" href="#4-1-引理-data-enough_forms-定理-b-本体-shortandenough-lean-173-178">4.1 引理：Data.enough_forms（定理 B 本体，ShortAndEnough.lean:173–178）</a><a class="lvl2" href="#4-2-引理-data-ramifiedcolumns_fill_rows-与-exists_few_translates">4.2 引理：Data.ramifiedColumns_fill_rows 与 exists_few_translates</a><a class="lvl2" href="#4-3-filling-模块-第二矩与-filling">4.3 Filling 模块：第二矩与 filling</a><a class="lvl2" href="#4-4-realplace-与-discreteseries">4.4 RealPlace 与 DiscreteSeries</a><a class="lvl1" href="#第-5-章-定理-c-整形式很长-integral-forms-are-long">第 5 章　定理 C：整形式很长（integral forms are long）</a><a class="lvl2" href="#5-1-引理-exists_isfitfamily-selmer-fittwistsexist-lean-24">5.1 引理：exists_isFitFamily（Selmer/FitTwistsExist.lean:24）</a><a class="lvl2" href="#5-2-引理-volume_iota_eq_prod_liftvolume-rows-rowvolume-lean">5.2 引理：volume_iota_eq_prod_liftVolume（Rows/RowVolume.lean）</a><a class="lvl2" href="#5-3-引理-heightle_liftvolume_ratio-rows-liftvolumeheight-lean-103">5.3 引理：heightLe_liftVolume_ratio（Rows/LiftVolumeHeight.lean:103）</a><a class="lvl2" href="#5-4-两个比率的高度-longforms-lean-19-58">5.4 两个比率的高度（LongForms.lean:19–58）</a><a class="lvl2" href="#5-5-引理-data-integral_forms_long-定理-c-本体-longforms-lean-63-71">5.5 引理：Data.integral_forms_long（定理 C 本体，LongForms.lean:63–71）</a><a class="lvl2" href="#5-6-引理-data-exists_family_covolumesq_le-a-b-合流-longforms-lean-78-92">5.6 引理：Data.exists_family_covolumeSq_le（A+B 合流，LongForms.lean:78–92）</a><a class="lvl1" href="#第-6-章-主不等式-三条线的合流">第 6 章　主不等式 (⋆)：三条线的合流</a><a class="lvl2" href="#6-1-star_inequality-的精确陈述与逐行解读">6.1 star_inequality 的精确陈述与逐行解读</a><a class="lvl2" href="#6-2-什么在哪里抵消-表-new-main-lean-77-88-原文">6.2 "什么在哪里抵消"表（New/Main.lean:77–88，原文）</a><a class="lvl2" href="#6-3-素数和线-remainder_eq-与粗界">6.3 素数和线：remainder_eq 与粗界</a><a class="lvl1" href="#第-7-章-单侧界-选取第二尺度">第 7 章　单侧界：选取第二尺度</a><a class="lvl2" href="#7-1-primeerror-与-ispolar">7.1 primeError 与 IsPolar</a><a class="lvl2" href="#7-2-ispolar-exists_window_sub_mul_le-长窗中的好第二尺度">7.2 IsPolar.exists_window_sub_mul_le：长窗中的好第二尺度</a><a class="lvl2" href="#7-3-eventually_primeerror_le_rpow-单侧界">7.3 eventually_primeError_le_rpow：单侧界</a><a class="lvl1" href="#第-8-章-landau-判别-从单侧界到无零点半平面">第 8 章　Landau 判别：从单侧界到无零点半平面</a><a class="lvl2" href="#8-1-entirel_ne_zero_of_primeerror_le-landau-引理式判别">8.1 entireL_ne_zero_of_primeError_le（Landau 引理式判别）</a><a class="lvl2" href="#8-2-为什么这条路线有效">8.2 为什么这条路线有效</a><a class="lvl1" href="#第-9-章-收尾-grh-rh-与零点落线">第 9 章　收尾：GRH、RH 与零点落线</a><a class="lvl2" href="#9-1-new-grh-核心结论-main-lean-174-190">9.1 New.grh：核心结论（Main.lean:174–190）</a><a class="lvl2" href="#9-2-new-zeros_on_line-l-函数零点落线-main-lean-194-196">9.2 New.zeros_on_line：L 函数零点落线（Main.lean:194–196）</a><a class="lvl2" href="#9-3-new-zeta_zeros_on_line-ζ-零点落线-main-lean-200-204">9.3 New.zeta_zeros_on_line：ζ 零点落线（Main.lean:200–204）</a><a class="lvl2" href="#9-4-五个定理如何汇总">9.4 五个定理如何汇总</a><a class="lvl1" href="#第-10-章-公理-可信性与文献对应">第 10 章　公理、可信性与文献对应</a><a class="lvl2" href="#10-1-公理集">10.1 公理集</a><a class="lvl2" href="#10-2-可信性边界-必须保留的限定">10.2 可信性边界（必须保留的限定）</a><a class="lvl2" href="#10-3-文献对应-代码注释指向-非证明依赖">10.3 文献对应（代码注释指向，非证明依赖）</a><a class="lvl2" href="#10-4-两个版本的关系">10.4 两个版本的关系</a><a class="lvl1" href="#附录-a-核心引理总表">附录 A　核心引理总表</a><a class="lvl1" href="#附录-b-符号与字母表">附录 B　符号与字母表</a></div><a class="doc" data-target="verify" href="#verify">验证报告</a><div class="toc" data-for="verify" style="display:none"><a class="lvl1" href="#黎曼猜想-lean-证明-本地验证报告-grh-lean-精简版">黎曼猜想 Lean 证明 · 本地验证报告（grh-lean 精简版）</a><a class="lvl2" href="#结论">结论</a><a class="lvl2" href="#验证结果">验证结果</a><a class="lvl2" href="#五个定理及其公理">五个定理及其公理</a><a class="lvl2" href="#复现方式">复现方式</a><a class="lvl2" href="#说明与边界">说明与边界</a></div></div>
+  <div class="group"><h4>关于</h4><div class="toc" style="display:block">
+    <a href="https://github.com/slatinwine/grh-lean-guide">GitHub 仓库</a>
+    <a href="https://github.com/lsernau/grh-lean">上游项目</a>
+  </div></div></nav>
+  <main><section class="docpage" id="intro"><div class="banner"><h1>通俗导读</h1><p>源码文件：<code>GRH证明通俗导读_大学生版.md</code>　·　本机编译验证：Lean 4.35.0 / 0 error / 0 sorry</p><a class="download" href="intro.md" download>↓ 下载 Markdown 原文</a></div><h1 id="广义黎曼猜想的机器证明">广义黎曼猜想的机器证明</h1>
+<h2 id="一份大学生也能读懂的导读">——一份大学生也能读懂的导读</h2>
+<blockquote><strong>这份文档是什么</strong>：一张地图。它带你从"黎曼猜想到底是什么"走到"这份 Lean 证明大致在干什么"，中间<strong>不要求</strong>你懂自守形式、代数数论或 p-adic Hodge 理论。凡是需要专门知识的地方，我会明确标注"这里可以当黑箱"，并告诉你黑箱放进去了什么、吐出来了什么。  <strong>这份文档不是什么</strong>：不是数学论文，不是对原证明的独立审阅，也不是详细版的缩写。它讲的是<strong>思路</strong>，精确陈述、引理编号、代码行号请查同目录的《GRH证明逐引理详解.md》。  <strong>对应代码</strong>：<code>grh-lean/grh-compact/</code>，Lean 4.35.0 + Mathlib（commit <code>56a0058…</code>），本机完整编译通过（9843 jobs / 0 错误）。</blockquote>
+<hr>
+<h2 id="十分钟速读">十分钟速读</h2>
+<p>如果你只有十分钟，记住这五句话就够了：</p>
+<ol><li><strong>问题</strong>：黎曼猜想（RH）说 ζ 函数的所有非平凡零点都在复平面 <code>Re(s)=1/2</code> 这条竖线上；广义黎曼猜想（GRH）把 ζ 换成任意 Dirichlet L 函数，结论相同。它关乎素数分布的误差能有多小。</li><li><strong>难点</strong>：零点位置和素数误差是同一件事的两面。想证明误差小，通常得先知道零点在哪——绕不出来的圈。</li><li><strong>破局</strong>：这份证明反过来走。它先<strong>直接</strong>证明"加权素数计数的误差有一个很强的单侧上界"（约 <code>x^{-1/2+ε}</code>），再用一个经典的 Landau 型定理反推出"右半平面没有零点"。</li><li><strong>上界从哪来</strong>：一场几何夹逼。把素数误差翻译成高维空间里"体积"的量，用 theta 提升搭桥；一边证明某个体积<strong>可以很小</strong>，另一边证明它<strong>必须很大</strong>，两边一挤，素数误差就被逼出来了。这一步用到了现代数学的重型装备（自守形式、Siegel–Weil、Shimura 簇等）。</li><li><strong>可信性</strong>：全部证明由 Lean 内核逐行验算，无 <code>sorry</code>、无自定义公理；但项目方明确声明"没有数学家通读，没有配套论文"。机器检查 ≠ 数学共同体已接受。</li></ol>
+<hr>
+<h1 id="第一部分-问题本身">第一部分　问题本身</h1>
+<h2 id="1-1-素数为什么难对付">1.1 素数为什么难对付</h2>
+<p>素数 <code>2, 3, 5, 7, 11, …</code> 是整数的原子。它们看起来毫无规律，但高斯和勒让德在 19 世纪初发现：<strong>大体上</strong>，<code>1</code> 到 <code>x</code> 之间的素数个数 <code>π(x)</code> 大约是</p>
+<pre><code>π(x) ≈ x / ln x</code></pre>
+<p>更精确的说法是"对数积分" <code>Li(x)</code>。这个近似非常好，但"非常好"不够——数学家真正想知道的是<strong>误差有多大</strong>。误差越小，说明素数分布得越"均匀"。</p>
+<p>事实证明，误差项的大小和一类复变函数的<strong>零点位置</strong>精确对应。这就把"数整数"的问题变成了"看复平面上的点在哪里"的问题。</p>
+<blockquote><strong>类比</strong>：可以把素数序列想成一段看似随机的信号。<code>ζ</code> 函数就像对这段信号做傅里叶变换——时域里看不出的规律，在频域里变成了一个个"峰"（零点）。峰的位置告诉你信号里藏着什么周期性偏差。</blockquote>
+<h2 id="1-2-ζ-函数与那条神秘的竖线">1.2 ζ 函数与那条神秘的竖线</h2>
+<p>黎曼在 1859 年把欧拉的 ζ 函数</p>
+<pre><code>ζ(s) = 1 + 1/2ˢ + 1/3ˢ + …</code></pre>
+<p>延拓到整个复平面（<code>s</code> 是复数）。它有一些"平凡零点"在负偶数 <code>−2, −4, …</code>，这些不有趣。剩下的叫<strong>非平凡零点</strong>，它们全部落在 <code>0 &lt; Re(s) &lt; 1</code> 这条带状区域里。</p>
+<p><strong>黎曼猜想（RH）</strong>：所有非平凡零点都满足 <code>Re(s) = 1/2</code>。</p>
+<p>这条竖线叫<strong>临界线</strong>。为什么它这么重要？因为零点离这条线越远，素数计数的误差就越大。RH 成立意味着误差大约是 <code>O(√x·ln x)</code>——这是"随机性"能达到的最优量级。这是克雷数学研究所百万美元悬赏的七大千年难题之一，至今未被证明。</p>
+<h2 id="1-3-广义版本-把-ζ-换成-l-函数">1.3 广义版本：把 ζ 换成 L 函数</h2>
+<p>如果把"所有整数"换成"某个等差数列里的整数"，比如 <code>1 mod 4</code> 或 <code>3 mod 7</code>，问题就升级了。描述这种问题的函数叫 <strong>Dirichlet L 函数</strong> <code>L(s, χ)</code>，其中 <code>χ</code> 是一个"特征"（模某个 <code>N</code> 的周期性取值规则）。ζ 函数其实是 <code>N=1</code> 时的特例。</p>
+<p><strong>广义黎曼猜想（GRH）</strong>：对任意模 <code>N</code>、任意特征 <code>χ</code>，<code>L(s, χ)</code> 的所有非平凡零点都在 <code>Re(s) = 1/2</code> 上。</p>
+<p>GRH 比 RH 强得多，能推出大量数论结果（比如素数在等差数列中的分布误差界）。这次被证明的就是 GRH——从而顺带把 RH 也证明了。</p>
+<h2 id="1-4-这次的-新闻-到底是什么">1.4 这次的"新闻"到底是什么</h2>
+<p>先泼一盆冷水：<strong>在数学意义上，GRH 并没有被"人类数学家"证明</strong>。准确的说法是：</p>
+<blockquote>一份用 Lean 4 写成的、完整覆盖 GRH 的形式化证明，已经在本机通过内核检验。</blockquote>
+<p>项目 <code>lsernau/grh-lean</code> 包含同一结论的两个版本：可读版（约 30 万行）和精简版（约 7.6 万行，本文对象）。证明归功于 <strong>Levent Alpöge</strong>（与 Claude 合作），方法是他对 <code>alpo.ge/remark.pdf</code> 所载证明的短版重写。项目 README 的原话是："only machine-checked; no mathematician has read the proof; there is no accompanying paper"（仅机器检验；没有数学家读过证明；没有配套论文）。</p>
+<p>所以这件事的定位是：<strong>一个极强的技术成果</strong>——数百万行级别的现代数学推理被逐行形式化并机器验证；但它不等于数学共同体已经接受了 GRH 的证明。这两件事差别很大。</p>
+<hr>
+<h1 id="第二部分-证明的骨架">第二部分　证明的骨架</h1>
+<h2 id="2-1-起点-反证法">2.1 起点：反证法</h2>
+<p>整个证明从一句"假设错了"开始：</p>
+<blockquote>假设存在某个 Dirichlet L 函数 <code>L(s, χ)</code>，它在 <code>Re(s) &gt; 1/2</code> 的某个点 <code>ρ</code> 处等于零。</blockquote>
+<p>目标是推出矛盾。怎么推？关键是把"有零点"翻译成"素数有系统性偏差"。</p>
+<h2 id="2-2-关键翻译-零点-素数偏差">2.2 关键翻译：零点 ↔ 素数偏差</h2>
+<p>这是解析数论的核心字典。定义一个加权素数求和的余项：</p>
+<pre><code>R(x) = ∑_{素数幂 ν ≤ x} λ(ν)·(1/ν − 1/x) − (期望值)</code></pre>
+<p>直觉上，<code>R(x)</code> 衡量"实际素数分布"与"理论预期"的偏离程度。它的<strong>拉普拉斯变换</strong>（一种把函数从"x 空间"搬到"s 空间"的工具）恰好是一个由 L 函数构成的表达式。于是：</p>
+<ul><li><code>L(s, χ)</code> 在 <code>ρ</code> 处有零点 ⟺ <code>R(x)</code> 的拉普拉斯变换在 <code>ρ</code> 处有<strong>极点</strong>（发散点）</li><li>极点的"强度"（留数）由零点的阶数决定</li></ul>
+<p>而一个经典结论（Landau 引理）说：</p>
+<blockquote>如果 <code>R(x)</code> 满足一个足够强的<strong>单侧上界</strong> <code>R(x) ≤ x^{β−1}</code>，那么它的拉普拉斯变换在 <code>Re(s) &gt; β</code> 区域内<strong>不能有极点</strong>。</blockquote>
+<p>于是路线清晰了：</p>
+<pre><code>假设右边有零点
+   ↓ （字典）
+R(x) 的拉普拉斯变换有极点
+   ↓ （Landau 引理的逆否命题）
+必须证明 R(x) 有单侧上界 x^{−1/2+ε}
+   ↓ （如果能证明）
+右边没有零点 —— 矛盾！</code></pre>
+<p><strong>所以整个证明的胜负手，是证明那个单侧上界。</strong> 这是全篇的"物理内容"所在。</p>
+<blockquote><strong>为什么是"单侧"上界而不是双侧绝对值界？</strong> 因为 Landau 判别只需要一边。这看起来是小小的技术让步，实际上正是证明能走通的关键——Gelfond–Schnirelman 型方法的标志性特征就是从符号信息（偏大/偏小）反推零点分布，而不是硬碰硬地控制绝对值。</blockquote>
+<h2 id="2-3-全景图">2.3 全景图</h2>
+<p>下面是整个证明的依赖骨架。看不懂节点没关系，先看清<strong>箭头方向</strong>：</p>
+<pre><code>   【几何侧】                              【解析侧】
+
+  定理 A: 短形式存在  ┐
+  定理 B: 足够多      ├→ 主不等式 (⋆) → 选好第二尺度 → Landau 判别 → GRH
+  定理 C: 整形式很长  ┘        ↑               ↑               ↑
+       ↑                   m·rem 小      R(x)−cR(x₁) 小   零点的极点
+       │                                                       ⟺
+   几何夹逼：同一个"余体积"                                    R(x) 的单侧界
+   被从上下两边估计</code></pre>
+<p>一句话概括：<strong>几何夹逼制造素数误差的单侧上界 → 单侧上界通过 Landau 排除零点 → 函数方程把 GRH 送到 RH。</strong></p>
+<hr>
+<h1 id="第三部分-逐站旅行">第三部分　逐站旅行</h1>
+<p>下面按证明的实际顺序走一遍。每站回答一个问题："这一步在干什么，为什么需要它。"</p>
+<h2 id="第-1-站-准备尺度-为什么需要一大堆参数">第 1 站：准备尺度——为什么需要一大堆参数</h2>
+<p><strong>问题</strong>：证明里出现了 <code>x, x₁, b, m, r, k, f, a, N, …</code> 十几个量，还有 <code>log b = x^ε</code>、<code>x^{10⁶} ≤ x₁</code> 之类的奇怪幂次。这是故意的。</p>
+<p><strong>直觉</strong>：这就像做一场精密实验，需要先把仪器调到不同的量程。证明中的误差项来自很多不同源头（Stirling 公式的余项、周期积分、素数求和的截断……），它们必须在量级上严格分层，才能在最后互相抵消。代码用一套叫 <code>HasLogBound</code> 的机制把这些幂次比较自动化——你可以理解成"给每个误差项标注一个对数指数，然后由机器检查指数之间的不等式"。</p>
+<p><strong>关键设定</strong>：</p>
+<ul><li><code>N₀</code> 是 <code>18480 = 16·3·5·7·11</code> 的倍数；<code>d</code> 是一个满足特定同余条件的素数（这保证后面需要的 <code>d ≡ 7 mod 8</code>）。</li><li><code>x</code> 是我们要研究素数误差的点，趋于无穷。</li><li><code>m ≈ √x</code> 是"theta 提升"的个数——这个数字很关键，因为最后会把素数误差除以 <code>m</code>，从而拿到 <code>x^{−1/2}</code> 这个量级。</li></ul>
+<p><strong>输出</strong>：对每个充分大的 <code>x</code>，存在一组满足所有约束的参数（引理 <code>exists_data</code>）。这一步是纯"选参数"，不需要新数学思想，但工作量很大。</p>
+<h2 id="第-2-站-几何舞台-把数论变成量体积">第 2 站：几何舞台——把数论变成量体积</h2>
+<p>这是理解整个证明最难、也最精彩的一站。需要一点线性代数的语言，但我们会配着类比讲。</p>
+<p><strong>四个角色</strong>：</p>
+<table><thead><tr><th>角色</th><th>是什么</th><th>可以怎么想</th></tr></thead><tbody>
+<tr><td><strong>columns（列）</strong></td><td>某个酉群上的"模形式"</td><td>一组特殊的函数，带可控的大小和对称性</td></tr>
+<tr><td><strong>rows（行）</strong></td><td>另一个酉群上的"尖形式"，目标空间</td><td>我们要填满的房间</td></tr>
+<tr><td><strong>lifts（提升）</strong></td><td>theta 提升，把列映到行</td><td>投影仪：把小房间里的东西投到大房间的墙上</td></tr>
+<tr><td><strong>tops / thick</strong></td><td>数域 <code>E</code> 的无限位子集</td><td>决定"哪些方向参与计数"的标签</td></tr>
+</tbody></table>
+<p><strong>核心量：<code>covolumeSq</code>（平方余体积）</strong>。把一列形式做 <code>m</code> 次提升后，它们在行空间里张成一个子空间；这个子空间的"体积"和整个空间的体积之比，就是余体积的一种度量。证明真正关心的不是这个比值本身，而是它的<strong>对数</strong>（因为要和其他量做加减）。</p>
+<p><strong>关键的夹逼</strong>：代码注释说 "One covolume is bounded from both sides"（同一个余体积被从两边估计）。忽略误差时是：</p>
+<pre><code>h_main  ≤  (V + 2δ) / rowDim  ≤  h_main − m·rem</code></pre>
+<p>读成大白话：</p>
+<blockquote>有一个"基准量" <code>h_main</code>（可以理解为"理论上每行应该有多大"），和一个"实际量" <code>(V+2δ)/rowDim</code>（实际量出来的余体积）。定理 C 说实际量<strong>至少</strong>是基准量；定理 A+B 说实际量<strong>至多</strong>是基准量减去 <code>m</code> 倍的素数误差。两边同时成立，就强迫 <code>m·rem ≤ 0</code> 加上误差——素数误差被夹出来了。</blockquote>
+<p><strong>这里可以当黑箱的部分</strong>：θ 对应、seesaw 恒等式、Siegel–Weil 公式的具体证明都极深（涉及 Rallis、Lafforgue、Gross–Prasanna 等人的工作）。你需要知道的只是它们的<strong>输入和输出</strong>：它们保证"提升的体积可以分解为单个提升体积的乘积"，以及"某些互补空间上的积分相等"。</p>
+<h2 id="第-3-站-三块拼图-定理-a-b-c">第 3 站：三块拼图——定理 A / B / C</h2>
+<p>现在看夹逼的两侧分别怎么来。</p>
+<h3 id="定理-a-短形式存在-short_forms">定理 A：短形式存在（<code>short_forms</code>）</h3>
+<p><strong>要证明</strong>：存在一组"很短"的形式，它们的所有提升在所有共轭处的范数都很小。</p>
+<p><strong>为什么需要</strong>：这是夹逼的<strong>上界</strong>侧——如果我们能造出很短的形式，那么"实际量"就不可能太大。</p>
+<p><strong>怎么做</strong>（跳过技术细节）：</p>
+<ol><li>用 Stirling 公式估计阶乘，把"每个形式的大小"写成指数形式。</li><li>构造一个有理数 <code>q</code>，把"收益除掉、允许的损失减去"——这一步把抽象的"可除性"变成一个具体的缩放因子。</li><li>用 seesaw 恒等式和 Hecke 转移（一个来自自守形式的深层工具）造出满足长度要求的形式。</li></ol>
+<p><strong>输出</strong>：一组形式，其提升范数 ≤ <code>exp(h_main − m·rem + 预算)</code>。注意 <code>−m·rem</code> 出现了——这就是"短"的来源：如果素数误差 <code>rem</code> 是正的，这些形式会比基准更短。</p>
+<h3 id="定理-b-形式足够多-enough_forms">定理 B：形式足够多（<code>enough_forms</code>）</h3>
+<p><strong>要证明</strong>：上面那些短形式的少量平移，就能张成目标空间的绝大部分（至少 <code>1 − 4/b²</code> 的比例）。</p>
+<p><strong>为什么需要</strong>：光有短形式不够，如果它们只张成一小块空间，夹逼就做不紧。定理 B 保证覆盖面足够大。</p>
+<p><strong>怎么做</strong>：一个线性代数/群作用引理——如果一族子空间在群作用下能张满全空间，那么只需少量平移就能张成"几乎全部"。这里的"少量"是 <code>O(log(1+b²))</code> 级别。</p>
+<p><strong>输出</strong>：存在少量平移，其像的维数 ≥ <code>(1 − 4/b²)·rowDim</code>。</p>
+<h3 id="定理-c-整形式很长-integral_forms_long">定理 C：整形式很长（<code>integral_forms_long</code>）</h3>
+<p><strong>要证明</strong>：任何一组"整"形式（系数是代数整数的形式），只要维数接近满，其提升体积的对数就<strong>至少</strong>是 <code>rowDim·(h_main − 3·预算)</code>。</p>
+<p><strong>为什么需要</strong>：这是夹逼的<strong>下界</strong>侧——它说"别想用比这更短的形式填满空间"。</p>
+<p><strong>怎么做</strong>（这是全证明最漂亮的几行）：</p>
+<ol><li>造一族扭曲，使得体积可以分解为 <code>m</code> 个单提升体积的乘积（类似"总账 = 各分账之和"）。</li><li>用两个"高度"（一种衡量代数数大小的量）估计两个比体积。</li><li>利用乘积公式：两个互为倒数的量，其高度之和 ≥ 0。于是两个上界相加必须 ≥ 0，整理后得到下界。</li></ol>
+<blockquote><strong>类比</strong>：这有点像用"能量守恒"做证明。你想证明某物不可能太小，就把它和另一个必须非负的量绑在一起；如果它太小，另一个就会变成负的，矛盾。</blockquote>
+<h3 id="合流-主不等式">合流：主不等式 (⋆)</h3>
+<p>A、B、C 三块拼在一起（引理 <code>exists_family_covolumeSq_le</code> 是接口），得到：</p>
+<pre><code>m · rem  ≤  (log b)² · 预算</code></pre>
+<p>代回 <code>log b = x^ε</code>、<code>m ≈ √x</code>、预算的量级，就推出</p>
+<pre><code>rem  ≲  x^{−1/2 + O(ε)}</code></pre>
+<p><strong>这就是那个梦寐以求的单侧上界的核心部分。</strong> 注意它是对 <code>m·rem</code> 的界，除以 <code>m ≈ √x</code> 才得到 <code>rem</code> 的 <code>x^{−1/2}</code> 量级——这就是 <code>m</code> 必须取 <code>√x</code> 的原因。</p>
+<blockquote><strong>代码里发生了什么</strong>：详细版第 6 章有一张"什么在哪里抵消"表。<code>chowlaSelbergConst</code>（一个来自虚二次域的类数相关常量）在周期公式和 Stirling 公式里以相反符号出现，所以消掉；水平 <code>N</code> 的对数被 <code>m</code> 个"超额"项抵消；素数和的常数项被期望值抵消。最后只剩误差预算。这些抵消是证明能收口的关键，也是"为什么常数都对得上"的答案。</blockquote>
+<h2 id="第-4-站-选一个好点-从差分到单点">第 4 站：选一个好点——从差分到单点</h2>
+<p>主不等式给的是 <code>m·rem</code> 的界，但它对应的是 <code>R(x) − c·R(x₁)</code> 这种<strong>两个点的差分</strong>，而我们需要的是单点 <code>R(x)</code> 的界。</p>
+<p><strong>问题</strong>：<code>R(x₁)</code> 那一项怎么办？</p>
+<p><strong>解决</strong>：窗口引理（<code>exists_window_sub_mul_le</code>）。它说：如果两个函数都是 <code>IsPolar</code>（拉普拉斯变换亚纯、至多一阶极点），那么在一个很长的区间 <code>[t, t²]</code> 里，<strong>总能找到一个点</strong> <code>u</code>，使得</p>
+<pre><code>E(u) − X·E'(u) ≤ e^{−t}</code></pre>
+<p>直觉：在这类函数里，两个 polar 函数的差不可能一直都很大——否则它的矩估计会矛盾。所以总能"挑"到一个好点。这背后的思想是 Pintz 和 Kaczorowski 关于素数误差变号的经典工作。</p>
+<p><strong>用法</strong>：取 <code>u = log x₁</code>，在这个好点上差分已经很小，而主不等式控制另一项。两者相加：</p>
+<pre><code>R(x) = [R(x) − c·R(x₁)] + c·R(x₁)
+       └── 窗口引理 ──┘   └── (⋆) ──┘
+           很小              很小</code></pre>
+<p>得到最终的单侧界：</p>
+<pre><code>R(x) ≤ x^{8ε − 1/2}</code></pre>
+<p>这就是第 7 章的 <code>eventually_primeError_le_rpow</code>。<strong>到这里，数论/几何部分的硬活全部完成。</strong></p>
+<h2 id="第-5-站-landau-判别-从素数误差到无零点">第 5 站：Landau 判别——从素数误差到无零点</h2>
+<p>现在回到解析侧。我们需要把"单侧上界"翻译成"无零点"。</p>
+<p><strong>工具</strong>：Landau 型判别（<code>entireL_ne_zero_of_primeError_le</code>）。</p>
+<p><strong>逻辑</strong>：</p>
+<ol><li>假设 <code>L(s, χ·(·/d))</code> 在某个 <code>ρ</code>（<code>Re ρ &gt; β</code>）处为零。</li><li>由第 2.2 节的字典，<code>R(x)</code> 的拉普拉斯变换在 <code>ρ</code> 处有极点，且极点强度与非零的零点阶数相关。</li><li>但已经证明 <code>R(x) ≤ x^{β−1}</code>，Landau 引理说变换在 <code>Re(s) &gt; β−1</code> 解析，特别在 <code>ρ</code> 处无极点。</li><li>矛盾。所以 <code>L</code> 在 <code>Re(s) &gt; β</code> 无零点。</li></ol>
+<p><strong>技术细节</strong>：证明需要处理"极点强度"的精确表达式，还要用二次扭曲（<code>χ·(·/d)</code>）保证某个辅助 L 值非零。这些在详细版第 8 章。</p>
+<h2 id="第-6-站-收尾-从-grh-到-rh">第 6 站：收尾——从 GRH 到 RH</h2>
+<p>现在我们有了：<code>对任意特征 χ，L(s, χ) 在 Re(s) &gt; 1/2 无零点</code>。这就是<strong>广义黎曼猜想</strong>（定理 3，代码里叫 <code>New.grh</code>）。</p>
+<p>怎么得到 RH？用<strong>函数方程</strong>。L 函数满足一个对称关系，把 <code>s</code> 和 <code>1−s</code> 联系起来：</p>
+<pre><code>L(s, χ) = 0  ⟺  (γ-因子为零)  或  L(1−s, χ⁻¹) = 0</code></pre>
+<p>如果 <code>0 &lt; Re(s) &lt; 1</code> 且 <code>Re(s) ≠ 1/2</code>，那么 <code>s</code> 和 <code>1−s</code> 中必有一个落在 <code>Re &gt; 1/2</code>。函数方程把零点搬到那一侧，与 GRH 矛盾（γ-因子的零点可以用 Gamma 函数的性质排除）。所以 <code>Re(s) = 1/2</code>。</p>
+<p>最后取模 <code>N=1</code>（此时 <code>L(s, χ) = ζ(s)</code>），就得到RH。</p>
+<p><code>src/Main.lean</code> 的五个定理全部由 <code>New.grh</code> 一个核心结论加函数方程导出——这就是为什么它是整份证明的心脏。</p>
+<hr>
+<h1 id="第四部分-你需要什么数学背景">第四部分：你需要什么数学背景</h1>
+<p>这是很多读者最关心的问题。诚实回答：</p>
+<h2 id="4-1-大学生已经学过的-够看懂-80-的框架">4.1 大学生已经学过的（够看懂 80% 的框架）</h2>
+<ul><li><strong>微积分</strong>：极限、积分、级数收敛</li><li><strong>复变函数</strong>：解析函数、留数、Laurent 展开（理解零点 ↔ 极点的翻译需要）</li><li><strong>线性代数</strong>：维数、张成、线性无关、行列式（理解定理 A/B/C 的语言需要）</li></ul>
+<h2 id="4-2-需要补一点才能读懂-为什么-的">4.2 需要补一点才能读懂"为什么"的</h2>
+<ul><li><strong>解析数论基础</strong>：Dirichlet 级数、Euler 乘积、素数定理的证明思路</li><li><strong>渐近记号与误差分析</strong>：<code>O(·)</code>、<code>≪</code>、为什么幂次分层这么重要</li></ul>
+<h2 id="4-3-可以放心当黑箱的">4.3 可以放心当黑箱的</h2>
+<p>以下领域各自需要一到两门研究生课程，这个证明用到了它们的结果，但你可以只记住"输入输出"：</p>
+<table><thead><tr><th>领域</th><th>在证明中扮演的角色</th></tr></thead><tbody>
+<tr><td>自守形式 / theta 对应</td><td>定理 A/B/C 的舞台；提供"列 ↔ 行"的桥梁</td></tr>
+<tr><td>Siegel–Weil 公式</td><td>把体积和 L 值联系起来</td></tr>
+<tr><td>Shimura 簇 / Galois 表示</td><td>构造满足同余条件的扭曲族</td></tr>
+<tr><td>p-adic Hodge / Selmer 群</td><td>保证扭曲族的存在性（<code>exists_isFitFamily</code>）</td></tr>
+<tr><td>Hecke 转移</td><td>定理 A 中"可除性"的机器</td></tr>
+</tbody></table>
+<blockquote><strong>给大学生的建议</strong>：不要试图一次吃透所有黑箱。先接受"这些工具能保证某些体积/周期关系成立"，把注意力放在<strong>第 2.2 节的翻译</strong>和<strong>第 2.3 节的依赖图</strong>上——那才是证明的灵魂。想深入的人可以按详细版附录 A 的引理表逐个查代码。</blockquote>
+<hr>
+<h1 id="第五部分-关于-机器证明-的诚实话">第五部分：关于"机器证明"的诚实话</h1>
+<h2 id="5-1-lean-到底验证了什么">5.1 Lean 到底验证了什么</h2>
+<p>Lean 是一个<strong>证明助手</strong>。你用它写出数学命题和证明，它用内核逐行检查每一步是否符合逻辑规则。这个检查是机械的、无情的、极其可靠的——只要检查通过，命题在 Lean 的逻辑框架内就是定理。</p>
+<p>本机实测结果：</p>
+<table><thead><tr><th>项目</th><th>结果</th></tr></thead><tbody>
+<tr><td>Lean 版本</td><td>4.35.0</td></tr>
+<tr><td>构建任务</td><td>9843 个，全部成功</td></tr>
+<tr><td>源码 / 产物</td><td>794 个 <code>.lean</code> 对应 794 个 <code>.olean</code></td></tr>
+<tr><td>错误数</td><td>0</td></tr>
+<tr><td>真实 <code>sorry</code></td><td>0</td></tr>
+<tr><td>最终五定理的公理</td><td>仅 <code>[propext, Classical.choice, Quot.sound]</code></td></tr>
+</tbody></table>
+<p>这三条公理是 Lean 标准环境的"安全"公理：命题外延性、选择公理、商类型可靠性。没有引入任何自定义公理——GRH 是<strong>被证明的定理</strong>，不是被假设的公理。</p>
+<h2 id="5-2-lean-没有验证什么">5.2 Lean 没有验证什么</h2>
+<p>这一点同样重要：</p>
+<ol><li><strong>Lean 不检查注释和 GUIDE</strong>。它只验证证明项的类型正确。代码注释里说"这对应某某文献"，Lean 不关心这句话对不对。</li><li><strong>没有数学家通读</strong>。项目 README 明确承认这一点。形式化证明的正确性在"机器可检验"意义上是极高的，但数学上的"理解"和"审阅"尚缺。</li><li><strong>证明写得短，不是写得易读</strong>。精简版作者原话："proofs are written to be short, not to be easy to read"。想从代码里读出数学洞见，需要详细版那样的导读。</li></ol>
+<h2 id="5-3-所以-该怎么看待这件事">5.3 所以，该怎么看待这件事？</h2>
+<p>一个合理的态度是：</p>
+<blockquote><strong>技术上</strong>：这是形式化数学的里程碑——把涉及数十个现代数学分支的证明完整形式化并机器验证，难度和工作量都极大。  <strong>数学上</strong>：GRH 的"人类可审阅证明"仍然缺位。可以在相当程度上信任机器检验的结果，但说"GRH 已被数学界证明"为时过早。</blockquote>
+<hr>
+<h1 id="第六部分-术语小词典">第六部分　术语小词典</h1>
+<p>读代码或详细版时遇到这些词，回来查这里：</p>
+<table><thead><tr><th>术语</th><th>大白话</th></tr></thead><tbody>
+<tr><td><code>s.re</code> / <code>Re(s)</code></td><td>复数 <code>s</code> 的实部</td></tr>
+<tr><td><code>ζ(s)</code></td><td>Riemann zeta 函数，编码所有素数的信息</td></tr>
+<tr><td><code>L(s, χ)</code></td><td>Dirichlet L 函数，编码某个等差数列里的素数信息</td></tr>
+<tr><td><code>χ mod N</code></td><td>模 <code>N</code> 的 Dirichlet 特征，一种周期性的取值规则</td></tr>
+<tr><td><code>entireL</code></td><td>去掉极点后的"完整" L 函数</td></tr>
+<tr><td>零点 / 极点</td><td>函数取值发散的点（分母为零 / 解析延拓后发散）</td></tr>
+<tr><td>留数</td><td>极点附近 Laurent 展开的主部系数，这里编码零点阶数</td></tr>
+<tr><td><code>IsPolar</code></td><td>拉普拉斯变换亚纯且至多一阶极点的函数类</td></tr>
+<tr><td>Landau 判别</td><td>从单侧上界排除极点的经典工具</td></tr>
+<tr><td><code>primeError</code> / <code>R(x)</code></td><td>加权素数求和的误差项</td></tr>
+<tr><td>theta lift</td><td>把一种模形式映到另一种模形式的积分变换</td></tr>
+<tr><td>余体积 (<code>covolumeSq</code>)</td><td>提升后的形式在目标空间中张成子空间的"相对体积"</td></tr>
+<tr><td><code>remainder</code> (<code>rem</code>)</td><td>素数和减去期望值</td></tr>
+<tr><td><code>h_main</code></td><td>理论基准量 <code>m·k·𝖴</code></td></tr>
+<tr><td><code>budget</code> (<code>𝓑</code>)</td><td>误差预算 <code>f·a·(log b)³</code>，所有小误差的容差</td></tr>
+<tr><td><code>tops</code> / <code>thick</code></td><td>数域无限位中满足 <code>≡1</code> / <code>≡−1 (mod N₀)</code> 的子集</td></tr>
+<tr><td><code>star_inequality</code></td><td>主不等式 <code>m·rem ≤ (log b)²·𝓑</code>，全链的收束点</td></tr>
+</tbody></table>
+<hr>
+<h1 id="附录-与详细版的对应关系">附录　与详细版的对应关系</h1>
+<p>本文每一站对应《GRH证明逐引理详解.md》的章节：</p>
+<table><thead><tr><th>本文</th><th>详细版</th><th>代码位置</th></tr></thead><tbody>
+<tr><td>第 1 部分</td><td>第 0 章</td><td><code>src/Statements.lean</code>, <code>src/Main.lean</code></td></tr>
+<tr><td>第 2 站</td><td>第 1–2 章</td><td><code>src/New/Data/</code>, <code>Main.lean:27–39</code></td></tr>
+<tr><td>第 3 站 定理 A</td><td>第 3 章</td><td><code>Endgame/ShortAndEnough.lean:138</code></td></tr>
+<tr><td>第 3 站 定理 B</td><td>第 4 章</td><td><code>Endgame/ShortAndEnough.lean:173</code></td></tr>
+<tr><td>第 3 站 定理 C</td><td>第 5 章</td><td><code>Endgame/LongForms.lean:63</code></td></tr>
+<tr><td>主不等式 (⋆)</td><td>第 6 章</td><td><code>src/New/Main.lean:121</code></td></tr>
+<tr><td>第 4 站</td><td>第 7 章</td><td><code>PrimeError.lean</code>, <code>OneSidedCriterion.lean:73</code></td></tr>
+<tr><td>第 5 站</td><td>第 8 章</td><td><code>OneSidedCriterion.lean:28</code></td></tr>
+<tr><td>第 6 站</td><td>第 9 章</td><td><code>src/New/Main.lean:174–204</code></td></tr>
+<tr><td>第 5 部分</td><td>第 10 章</td><td><code>verify_grh.sh</code>, <code>build_full.log</code></td></tr>
+</tbody></table>
+<p>如果想看任何一步的<strong>精确陈述、证明骨架、依赖引理和代码行号</strong>，去详细版对应章节。</p>
+<hr>
+<p><em>文档结束。所有技术细节均可在 <code>grh-lean/grh-compact/</code> 中核对；编译与公理审计原始记录见同目录 <code>build_full.log</code>、<code>verify_grh.sh</code> 与《验证报告_GRH精简版.md》。</em></p></section><section class="docpage" id="detail"><div class="banner"><h1>逐引理详解</h1><p>源码文件：<code>GRH证明逐引理详解.md</code>　·　本机编译验证：Lean 4.35.0 / 0 error / 0 sorry</p><a class="download" href="detail.md" download>↓ 下载 Markdown 原文</a></div><h1 id="广义黎曼猜想的-lean-证明-逐引理详解">《广义黎曼猜想的 Lean 证明》逐引理详解</h1>
+<h3 id="基于-lsernau-grh-lean-精简版-grh-compact-代码的形式化证明导读">——基于 <code>lsernau/grh-lean</code> 精简版（<code>grh-compact</code>）代码的形式化证明导读</h3>
+<hr>
+<blockquote><strong>关于本文</strong>  这份文档逐条讲解 <code>grh-lean</code> 精简版（<code>grh-compact/</code>）里真实存在的 Lean 引理：每条给出<strong>精确陈述、数学直觉、证明骨架、依赖关系、在整条证明链中的位置</strong>。所有引理名、类型、行号、docstring 均来自代码本身，未编造数学结论；对数学背景的说明只做"代码注释指向哪里"的忠实转述。  <strong>重要边界（务必先读）</strong>：这是对一份<strong>形式化证明</strong>的解读，不是一篇独立的数学论文。项目自身的 README 明确写着："proofs are written to be short, not to be easy to read"，并且 "only machine-checked; no mathematician has read the proof; there is no accompanying paper"。本文试图在代码与人类可读的数学叙述之间架桥，但它不是、也不能替代数学共同体对证明的审阅。  <strong>固定版本</strong>：Lean v4.35.0；Mathlib commit <code>56a005855ea17e0b0958f73ec801ae140b0a1679</code>。本文对应的代码已在本机完整编译通过（9843 jobs，0 错误），且五个定理的公理审计结果为 <code>[propext, Classical.choice, Quot.sound]</code>。  <strong>术语约定</strong>：下文 <code>P : Parameters</code>、<code>D : Data P</code>；省略 <code>New.</code> 前缀时均在 <code>New</code> 命名空间。<code>ℂ</code> 复数，<code>s.re</code> 实部，<code>ζ</code> 为 Riemann zeta，<code>L(s,χ)</code> 为 Dirichlet L 函数。</blockquote>
+<hr>
+<h2 id="目录">目录</h2>
+<ul><li><a href="#第-0-章导论定理方法信任边界" target="_blank" rel="noopener">第 0 章　导论：定理、方法、信任边界</a></li><li><a href="#第-1-章尺度系统与数据构造" target="_blank" rel="noopener">第 1 章　尺度系统与数据构造</a></li><li><a href="#第-2-章几何图像columnsrows theta-lift-与夹逼" target="_blank" rel="noopener">第 2 章　几何图像：columns、rows、theta lift 与夹逼</a></li><li><a href="#第-3-章定理-a短形式short-forms" target="_blank" rel="noopener">第 3 章　定理 A：短形式（short forms）</a></li><li><a href="#第-4-章定理-b足够的形式enough-forms" target="_blank" rel="noopener">第 4 章　定理 B：足够的形式（enough forms）</a></li><li><a href="#第-5-章定理-c整形式很长integral-forms-are-long" target="_blank" rel="noopener">第 5 章　定理 C：整形式很长（integral forms are long）</a></li><li><a href="#第-6-章主不等式-三条线的合流" target="_blank" rel="noopener">第 6 章　主不等式 (⋆)：三条线的合流</a></li><li><a href="#第-7-章单侧界选取第二尺度" target="_blank" rel="noopener">第 7 章　单侧界：选取第二尺度</a></li><li><a href="#第-8-章landau-判别从单侧界到无零点半平面" target="_blank" rel="noopener">第 8 章　Landau 判别：从单侧界到无零点半平面</a></li><li><a href="#第-9-章收尾grhrh-与零点落线" target="_blank" rel="noopener">第 9 章　收尾：GRH、RH 与零点落线</a></li><li><a href="#第-10-章公理可信性与文献对应" target="_blank" rel="noopener">第 10 章　公理、可信性与文献对应</a></li><li><a href="#附录-a核心引理总表" target="_blank" rel="noopener">附录 A　核心引理总表</a></li><li><a href="#附录-b符号与字母表" target="_blank" rel="noopener">附录 B　符号与字母表</a></li></ul>
+<hr>
+<h1 id="第-0-章-导论-定理-方法-信任边界">第 0 章　导论：定理、方法、信任边界</h1>
+<h2 id="0-1-这份证明证明了什么">0.1 这份证明证明了什么</h2>
+<p>仓库 <code>lsernau/grh-lean</code> 包含同一结论的两个版本：可读版 <code>grh/</code>（约 30 万行）与精简版 <code>grh-compact/</code>（约 7.6 万行，本文对象）。证明归功于 <strong>Levent Alpöge</strong>（与 Claude 合作），Lean 文本由 Claude 撰写，是对 <a href="https://alpo.ge/remark.pdf" target="_blank" rel="noopener">alpo.ge/remark.pdf</a> 所载证明的短版重写：方法相同，部分步骤改用别的论证，背景材料多从原版移植后重写。</p>
+<p><code>src/Statements.lean</code> 只有 16 行，它<strong>只 import Mathlib</strong>，用 Mathlib 自带的定义精确陈述了四个命题；<code>src/Main.lean</code> 给出五个定理（第 1 个直接用 Mathlib 的 <code>RiemannHypothesis</code>，第 5 个是第 4 个的本原特例）。五个定理如下。</p>
+<p><strong>定理 1（<code>riemannHypothesis : RiemannHypothesis</code>，Mathlib 定义）。</strong> 对任意 <code>s ∈ ℂ</code>，若 <code>ζ(s) = 0</code>，且 <code>s</code> 不是平凡零点 <code>-2, -4, -6, …</code>（即不存在 <code>n : ℕ</code> 使 <code>s = -2(n+1)</code>），且 <code>s ≠ 1</code>，则 <code>Re(s) = 1/2</code>。</p>
+<p><strong>定理 2（<code>riemannZeta_eq_zero_re : RiemannZetaZerosOnLine</code>）。</strong> 写一个 <code>ZerosOnLine</code> 谓词：<code>∀ s, ζ(s)=0 → ¬∃ n, s=-2(n+1) → s≠1 → s.re=1/2</code>。与定理 1 数学上同一陈述，仅把 <code>n+1</code> 的强转写法展开，故证明项就是 <code>riemannHypothesis</code>。</p>
+<p><strong>定理 3（<code>LFunction_ne_zero_of_half_lt_re : DirichletLNonvanishingRightOfHalf</code>）。</strong> 对任意 <code>N ≥ 1</code>、任意 Dirichlet 特征 <code>χ mod N</code>、任意 <code>s ∈ ℂ</code>：若 <code>Re(s) &gt; 1/2</code> 且 <code>(χ ≠ 1 ∨ s ≠ 1)</code>，则 <code>L(s, χ) ≠ 0</code>。即：所有 Dirichlet L 函数在 <code>Re(s) &gt; 1/2</code> 无零点，唯一例外是主特征在 <code>s=1</code> 的极点。<strong>这是整个论证的核心中间结论，代码里叫 <code>New.grh</code>。</strong></p>
+<p><strong>定理 4（<code>LFunction_eq_zero_re : DirichletLZerosOnLine</code>）。</strong> 对任意 <code>N ≥ 1</code>、任意 <code>χ mod N</code>、<code>s</code>：若 <code>0 &lt; Re(s) &lt; 1</code> 且 <code>L(s,χ)=0</code>，则 <code>Re(s) = 1/2</code>。由定理 3 经函数方程推出，覆盖所有特征（本原与非本原）。</p>
+<p><strong>定理 5（<code>LFunction_eq_zero_re_of_isPrimitive : PrimitiveDirichletLZerosOnLine</code>）。</strong> 定理 4 限制到本原特征 <code>χ.IsPrimitive</code> 的特例；证明只是丢弃该假设后调用定理 4。</p>
+<p><strong>覆盖范围与界限</strong>：所有 <code>N ≥ 1</code>、所有特征都被覆盖；后三条对 <code>Re s ≤ 0</code> 的零点不作任何断言。</p>
+<h2 id="0-2-证明的总路线">0.2 证明的总路线</h2>
+<p>整个证明是一条自底向上的长链，可以压缩成下面这张依赖图（节点均为真实引理）：</p>
+<pre><code> [Mathlib] ζ、L(s,χ)、Γ、完备化 L 函数、类域论等
+      │
+      ├── src/Lib（573 文件，纯背景，不 import src/New）
+      │     函数方程 / Landau 引理 / Chowla–Selberg / Siegel–Weil / Shimura / Galois 表示 …
+      │
+      └── src/New（219 文件，论证本身）
+            定理 A: short_forms       ┐
+            定理 B: enough_forms      ├─→ exists_family_covolumeSq_le ─┐
+            定理 C: integral_forms_long ───────────────────────────────┤
+                                                                       ▼
+            exists_data ──────────────────────────────────────★ star_inequality (⋆)
+            IsPolar.exists_window_sub_mul_le ──────────────────────────┤
+                                                                       ▼
+                                                    eventually_primeError_le_rpow
+                                                                       │  （单侧界）
+            entireL_ne_zero_of_primeError_le（Landau 判别）─────────────┤
+                                                                       ▼
+                                                            ★ New.grh（Re s&gt;1/2 无零点）
+                                    ┌──────────────────────────────────┼──────────────────┐
+                                    ▼                                  ▼                  ▼
+                     New.zeta_zeros_on_line              New.zeros_on_line       （定理 3 直接）
+                      + 函数方程(ζ)                       + 函数方程(L)                │
+                                    ▼                                  ▼                  │
+                      riemannHypothesis（定理 1）        LFunction_eq_zero_re（定理 4）│
+                                    ▼                                  ▼                  │
+                      riemannZeta_eq_zero_re（定理 2）   LFunction_eq_zero_re_of_isPrimitive（定理 5）</code></pre>
+<p>一句话概括方法：这是 <strong>Gelfond–Schnirelman 型</strong>的素数求和反证法。若 L 函数在 <code>Re s &gt; 1/2</code> 有零点，则加权非分裂素数之和 <code>R_{N₀}(x)</code> 会系统性地偏向一侧；而通过在一族 theta 提升上"夹逼同一个余体积"，可以证明 <code>R_{N₀}(x)</code> 满足一个过强的单侧上界 <code>≤ x^{-1/2+ε}</code>；Landau 型判别把这种单侧界转成"无零点半平面"，与假设矛盾。</p>
+<p><code>New/Main.lean</code> 开头注释把这条路线写得非常清楚（原文要点）：</p>
+<blockquote>加权非分裂素数的不等式 (⋆)：对 admissible data，乘积公式与扭曲体积的高度界表明，在 <code>x</code> 处的加权计数归一化误差，减去 <code>x₁</code> 处的，再加上一个权重乘以 <code>x₁</code> 处所有类的误差，至多为 <code>x^(−1/2+O(ε))</code>；恰当选取 <code>x₁</code> 得到单侧界 <code>x^(8ε−1/2)</code>。 没有 Dirichlet L 函数在 <code>Re s &gt; 1/2</code> 为零：对任意模、任意特征，<code>L(s,χ) ≠ 0</code>，故由函数方程 ζ 与所有 Dirichlet L 函数的非平凡零点落在 <code>Re s = 1/2</code>。</blockquote>
+<h2 id="0-3-如何-信任-以及本文的定位">0.3 如何"信任"以及本文的定位</h2>
+<p>项目的信任声明非常克制，值得原样传达：</p>
+<ul><li>要信任结果，只需读 <code>Statements.lean</code>（只 import Mathlib）、<code>Main.lean</code> 的五个定理、以及 <code>#print axioms</code> 的公理清单，然后构建/重放；其余所有定义只出现在证明内部。</li><li><strong>Lean 不检查注释，也不检查 GUIDE</strong>。它只验证证明项的类型正确。</li><li><code>Challenge.lean</code> 用 <code>sorry</code> 重述同样五个定理，<code>comparator.json</code> 配置 Comparator 工具做独立比对；README 记载已在 Linux + v4.35.0 上运行通过（本机因条件限制未重放 Comparator，但五个定理的公理审计已在本机完成）。</li><li>结论的可信性边界：只依赖 <code>propext</code>、<code>Classical.choice</code>、<code>Quot.sound</code>，无 <code>sorry</code>、无自定义公理；但"没有数学家通读，没有配套论文"。</li></ul>
+<p><strong>本文做什么</strong>：把代码里"写得很短"的证明，逐引理展开成带直觉和骨架的中文叙述，让读者能沿着一条明确的路径读懂证明结构。<strong>本文不做什么</strong>：不声称独立验证了数学内容（那是 Lean 内核做的事），不填补代码注释中没有的数学细节，不把"Related work"当作证明依据。</p>
+<p>接下来，第 1 章先建立整份证明的"坐标系统"——尺度与数据；第 2 章给出几何图像；之后按 A → B → C → ⋆ → 单侧界 → Landau → GRH → RH 的顺序逐条展开。</p>
+<hr>
+<h1 id="第-1-章-尺度系统与数据构造">第 1 章　尺度系统与数据构造</h1>
+<blockquote>本章对应 <code>src/New/Data/Different.lean</code>、<code>AdmissibleData.lean</code>、<code>Magnitudes.lean</code>、<code>DataExist.lean</code>。素材经核对：精简版<strong>没有</strong>独立的 <code>Parameters.lean</code>，<code>Parameters</code> 结构定义在 <code>Data/Different.lean:21–28</code>。</blockquote>
+<h2 id="1-1-固定参数-parameters-data-different-lean-21-28">1.1 固定参数 <code>Parameters</code>（<code>Data/Different.lean:21–28</code>）</h2>
+<pre><code class="lang-lean">structure Parameters where
+  (N₀ d : ℕ)
+  dvd_N₀ : 18480 ∣ N₀
+  d_prime : d.Prime
+  d_congr : N₀ ∣ 2 * (d + 1) ∧ ¬N₀ ∣ d + 1</code></pre>
+<ul><li><strong>直觉</strong>：<code>N₀</code> 是 <code>18480 = 16·3·5·7·11</code> 的正倍数；<code>d</code> 是素数，且 <code>d ≡ N₀/2 − 1 (mod N₀)</code>。代码把同余写成"<code>N₀ ∣ 2(d+1)</code> 但 <code>N₀ ∤ d+1</code>"——因 <code>N₀</code> 为偶数，这正是半模 <code>N₀/2</code> 的写法。</li><li><strong>隐含的商 <code>q</code></strong>：<code>N₀ = 18480·q</code>，<code>q</code> 由 <code>dvd_N₀</code> 隐性给出，不是结构字段（<code>New/Main.lean:177</code> 注释用到）。</li><li><strong>关键推论</strong>（同文件）：</li></ul>
+<ul><li><code>instance : NeZero P.N₀</code>（<code>N₀ ≠ 0</code>）；</li><li><code>instHeegD : PrimeSevenModEight P.d</code>：由 <code>d</code> 素数与同余条件推出 <code>d ≡ 7 (mod 8)</code>——这是后面 Landau 链需要 <code>d % 8 = 7</code> 的来源；</li><li><code>lt_d : 64 &lt; P.d</code>；<code>thirteen_le_of_chiK_ne_one</code>：不分分裂的小素数 ≥ 13；</li><li><code>K := QuadField P.d = ℚ(√−d)</code>（更准确地 <code>ℚ(i√d)</code>）。</li></ul>
+<ul><li><strong>作用</strong>：全部数值参数的源头。<code>E = K(ζ_{N₁})</code>、tower 次数、<code>N₀</code> 的素因子分裂性质都只依赖 <code>P</code>。</li></ul>
+<h2 id="1-2-数据记录-data-p-与尺度层次">1.2 数据记录 <code>Data P</code> 与尺度层次</h2>
+<p><code>D : Data P</code> 是一次"实验设置"：给定大参数 <code>x</code>，选出一组满足严格幂次关系的对象和尺度。核心尺度（<code>New/Main.lean:88–106</code> 与完整版 <code>GUIDE.md</code> §3）：</p>
+<table><thead><tr><th>量</th><th>含义</th><th>量级</th></tr></thead><tbody>
+<tr><td><code>x</code></td><td>要界定 <code>R_{N₀}</code> 的点</td><td>→ ∞</td></tr>
+<tr><td><code>log b, x₁, b</code></td><td>第二、第三尺度</td><td><code>(log b)^100 ≤ x</code>，<code>x^{10⁶} ≤ x₁</code>，<code>x₁^{10⁶} ≤ b</code></td></tr>
+<tr><td><code>m</code></td><td>theta 提升个数（2 的幂）</td><td><code>[√x, 2√x]</code>；节省 <code>x^{-1/2}</code> 即 <code>1/m</code></td></tr>
+<tr><td><code>r, k</code></td><td>rows / columns 的秩</td><td><code>r ∈ [x⁵, 3x⁵]</code>，<code>r+1 = k+m</code>（<code>k = r+1−m</code>）</td></tr>
+<tr><td><code>t</code></td><td>秩增长的步长</td><td><code>t = 5r</code>，<code>n_j = k + j(t+1)</code></td></tr>
+<tr><td><code>f</code></td><td><code>E</code> 的无限位个数</td><td><code>f = φ(N₀)·#tops</code>，<code>#tops ∈ [x¹¹, x¹¹(log b)^{1/5}]</code></td></tr>
+<tr><td><code>a</code></td><td>a-位处导数阶（长阶）</td><td><code>a ≈ x·b</code>（<code>N₁</code> 的倍数）</td></tr>
+<tr><td><code>g = gProd</code></td><td>两个素数之积（rows 的水平）</td><td><code>[b²⁰, b²²]</code></td></tr>
+<tr><td><code>N</code></td><td>水平素数（columns 的水平）</td><td><code>log N ≈ m log b</code>，落在 <code>logLevelTarget</code> 上方 <code>√log b</code> 的窗口</td></tr>
+<tr><td><code>budget = 𝓑</code></td><td>误差预算</td><td><code>f·a·(log b)³</code>；误差单位 <code>L = f·a·(log b)⁴</code></td></tr>
+</tbody></table>
+<p><code>exists_data</code>（<code>Data/DataExist.lean</code>）断言：对每个足够大的 <code>x</code>，存在满足全部约束的 <code>D</code>；具体地取 <code>log b = x^ε</code>、<code>x₁ = exp(x^{ε/6})</code> 的量级（<code>0 &lt; ε &lt; 1/100</code>）。这是纯数论/工程性的"选参数"引理，把所有幂次余量一次性备齐。</p>
+<h2 id="1-3-核心机制-haslogbound-按对数指数比较单项式">1.3 核心机制：<code>HasLogBound</code>——按对数指数比较单项式</h2>
+<p>这是贯穿全证明的<strong>误差记账系统</strong>，值得单独讲清楚（<code>Data/Magnitudes.lean</code>；完整版 <code>GUIDE.md:129</code>）。</p>
+<p>类 <code>D.HasLogBound u F l</code> 的含义：若条件 <code>u</code> 为真，则 <code>|F| ≤ exp(l)</code>；若 <code>u</code> 为假，则 <code>exp(l) ≤ F</code>。其中 <code>F</code> 是由 <code>x, x₁, b, log b, log x₁, log log b, P.c</code> 等构成的单项式，<code>l</code> 是它的"对数指数"。</p>
+<ul><li><strong>实例搜索代替手写不等式</strong>：<code>l</code> 是输出参数，Lean 的实例搜索从 <code>F</code> 的形状机械地算出指数。乘法 → 指数相加；加法 → 取最大（上界情形再加 1）。</li><li><strong><code>D.le_of_hasLogBound : F ≤ G</code></strong>：找出 <code>F</code> 的上指数与 <code>G</code> 的下指数，交给 <code>grind</code> 用尺度不等式（<code>scale_inequalities</code>）做线性比较。于是"<code>b² x⁹⁹ ≤ f a log⁵ b</code>"这类繁琐估计变成一行 <code>exact D.le_of_hasLogBound</code>。</li><li><strong>为什么重要</strong>：整份证明的误差控制都被压缩进这套机制——指数 <code>99</code>、<code>999</code> 都是刻意留的松弛量（"every power of x that occurs is below b"）。读到 <code>D.le_of_hasLogBound</code> 时，你可以把它理解为"用尺度表自动验证这个幂次不等式成立"。</li></ul>
+<h2 id="1-4-关键量定义-跨文件汇总">1.4 关键量定义（跨文件汇总）</h2>
+<table><thead><tr><th>量</th><th>定义位置</th><th>含义</th></tr></thead><tbody>
+<tr><td><code>D.dirCost</code>（记作 <code>𝖴</code>）</td><td><code>AdmissibleData.lean:151</code></td><td>一个方向的花费 <code>∑_σ (jetSize − primeSum)</code>；所有 <code>σ</code> 求和</td></tr>
+<tr><td><code>D.mainHeight = m·k·𝖴</code></td><td><code>ShortAndEnough.lean:32</code></td><td>主量 <code>h_main</code></td></tr>
+<tr><td><code>D.mainAsk</code></td><td><code>ShortAndEnough.lean:36</code></td><td><code>a(log a − 1 − ℓ − w̄)</code>，素数求和的主项期望值；<code>ℓ = chowlaSelbergConst d</code>，<code>w̄ = (∑_τ log w(τ))/f</code></td></tr>
+<tr><td><code>D.remainder</code></td><td><code>ShortAndEnough.lean:42</code></td><td><code>∑_{τ∈tops}(primeSum(a,τ) − mainAsk)</code>，即加权非分裂素数之和减期望值</td></tr>
+<tr><td><code>D.budget</code></td><td><code>AdmissibleData.lean</code></td><td><code>f·a·(log b)³ = 𝓑</code></td></tr>
+<tr><td><code>rowDim = finrank ℂ D.rows</code></td><td>—</td><td>目标空间维数（docstring 里写作 <code>D</code>）</td></tr>
+<tr><td><code>primeError d M x</code></td><td><code>PrimeError.lean:38</code></td><td><code>R_M(x) = ∑_{ν≤x} λ(ν)(1/ν − 1/x) − log x/φ(M) − Re(logDerivMean 1)</code></td></tr>
+<tr><td><code>chowlaSelbergConst d</code></td><td><code>Lib/General/NumberTheory/QuadField.lean:35</code></td><td><code>γ − Re L′/L(1, (·/d))</code>，CM 周期常量</td></tr>
+</tbody></table>
+<p><code>tops</code>（a-位：<code>≡ 1 mod N₀</code> 的无限位）与 <code>thick</code>（b-位：<code>≡ −1 mod N₀</code> 的稀疏无限位）是 <code>E</code> 的无限位中满足特定同余条件的子集；<code>primeError</code> 的加权素数求和正是跑在这些位上。</p>
+<hr>
+<h1 id="第-2-章-几何图像-columns-rows-theta-lift-与夹逼">第 2 章　几何图像：columns、rows、theta lift 与夹逼</h1>
+<blockquote>本章对应 <code>New/Main.lean:27–39</code> 的 "The spine of the proof" 注释与完整版 <code>GUIDE.md</code> §1–2。</blockquote>
+<p>理解定理 A/B/C 之前，必须先看清这场"夹逼"的几何舞台。以下全部来自代码注释原文。</p>
+<h2 id="2-1-四个角色">2.1 四个角色</h2>
+<ul><li><strong>columns（列）</strong>：定酉群 <code>U(k)</code> 上的<strong>代数模形式</strong>（<code>D.Column</code>）。权重在 a-位为 <code>(a,0,…,0)</code>、其余为 0；水平在 chosen places 为主水平。</li><li><strong>rows（行）</strong>：不定酉群 <code>U(r)</code> 上的<strong>尖形式</strong>（<code>D.rows</code>），这是目标空间。水平只在 <code>g = g₀g₁</code> 上，在 <code>N</code> 与扭曲上无水平。</li><li><strong>lifts（提升）</strong>：theta lift，把列送到行。有 <code>m</code> 个（<code>m ∈ [√x,2√x]</code>），对应一串空间 <code>X₀ → X₁ → … → X_m</code>（定空间）与 <code>Y₀ → … → Y_m</code>（不定空间，秩 <code>r + jt</code>）。单个提升是 <code>W_j (r) → V_j (r+t)</code>。</li><li><strong>tops / thick</strong>：数域 <code>E = K(ζ)</code> 的无限位子集（见第 1 章）。</li></ul>
+<h2 id="2-2-被夹逼的量">2.2 被夹逼的量</h2>
+<p>代码注释说："<strong>One covolume is bounded from both sides.</strong>" 设：</p>
+<ul><li><code>rowDim = dim(rows)</code>；</li><li><code>h_main = m·k·𝖴</code>；</li><li><code>rem = remainder</code>（素数之和减期望值）；</li><li><code>V</code> 使 <code>exp V</code> 界住一族提升在所有共轭处的平方余体积（<code>covolumeSq</code>）；</li><li><code>δ</code> 界住指数（<code>IndexLe</code>）。</li></ul>
+<p>那么（忽略误差时）核心夹逼是：</p>
+<pre><code>h_main  ≤  (V + 2δ) / rowDim  ≤  h_main − m·rem</code></pre>
+<ul><li><strong>左边</strong>（定理 C，<code>integral_forms_long</code>）：整形式很长 ⇒ <code>rowDim·(h_main − 3L) ≤ V + 2δ</code>，给出 <code>h_main</code> 的下界；</li><li><strong>右边</strong>（定理 A+B，<code>exists_family_covolumeSq_le</code>）：短形式 + 足够多 ⇒ 存在一族 <code>(V+2δ)/rowDim ≤ h_main − m·rem + 误差</code>，给出上界。</li></ul>
+<p>两边一夹，<code>h_main</code> 消掉，剩下 <code>m·rem ≤ (误差)</code>，这就是主不等式 (⋆)。注释里的"什么在哪里抵消"表（第 6 章展开）说明：<code>𝖴</code>（作为 <code>h_main</code>）上下相消；<code>chowlaSelbergConst</code> 在周期 <code>bigOmega</code> 与 Stirling 公式中抵消；<code>m(w̄+G)</code> 在水平与 <code>m</code> 个 excess 间抵消；<code>log x, log x₁, −1−chowlaSelbergConst</code> 在素数求和与 <code>mainAsk</code> 间抵消。</p>
+<h2 id="2-3-两个关键恒等式-seesaw-与-exchange">2.3 两个关键恒等式（seesaw 与 exchange）</h2>
+<ul><li><strong>seesaw 恒等式</strong>（<code>D.seesaw_identity</code>）：在分歧列上，<code>lowerChain ∘ (Poincaré 级数)</code> 等于某个常数 <code>c ≠ 0</code> 乘以 <code>compositeLift</code>。这是定理 A 中把"投影 Poincaré 级数"与"提升链"联系起来的桥梁，也是"可除性机器"的入口。</li><li><strong>exchange 恒等式</strong>（<code>Exchange.exchange_identity</code>）：对匹配的 ramified 数据，互补秩的两个酉群上的 theta 积分相等（差一个依赖于模与特征的常数 <code>c</code>，其 <code>‖c‖²</code> 是剩余基数与部分 L 值平方的固定倍数）。这是 Siegel–Weil 型的恒等式，支撑定理 C 的下界。</li></ul>
+<hr>
+<h1 id="第-3-章-定理-a-短形式-short-forms">第 3 章　定理 A：短形式（short forms）</h1>
+<blockquote>本章对应 <code>New/Endgame/ShortAndEnough.lean</code>、<code>New/Columns/</code>、<code>New/TwistedHecke/</code>、<code>New/Curve/</code>、<code>New/Seesaw/</code>。</blockquote>
+<p><strong>定理 A 的一句话</strong>：存在一组"短"的分歧列形式，它们在所有共轭、所有平移下的提升范数都很小，且任何来自它们的小族的指数都可控。它是上界链的起点。</p>
+<h2 id="3-1-三个核心记号-shortandenough-lean-32-42">3.1 三个核心记号（<code>ShortAndEnough.lean:32–42</code>）</h2>
+<pre><code class="lang-lean">D.mainHeight := D.m * D.k * D.dirCost          -- h_main = m·k·𝖴
+D.mainAsk    := D.a * (log D.a - 1 - chowlaSelbergConst P.d
+                       - (∑ τ, (D.nominalWeight τ).log) / D.f)
+D.remainder  := ∑ τ ∈ D.tops, (D.primeSum D.a τ - D.mainAsk)</code></pre>
+<p>直觉：<code>mainAsk</code> 是素数加权和的主项期望 <code>a(log a − 1 − ℓ − w̄)</code>；<code>remainder</code> 是实际和减期望，再对 tops 求和。</p>
+<h2 id="3-2-引理-data-heightperrow_le-shortandenough-lean-48-70-水平-n-支付-m-个-excess">3.2 引理：<code>Data.heightPerRow_le</code>（<code>ShortAndEnough.lean:48–70</code>）——水平 N 支付 m 个 excess</h2>
+<p><strong>陈述</strong>：<code>D.heightPerRow ≤ D.mainHeight − D.m·D.remainder + D.budget</code>。</p>
+<p><strong>直觉</strong>：这是定理 A 的"逐行高度上界"——每一行提升的高度主项 <code>h_main</code>，扣掉素数余项 <code>m·rem</code>，再加一个预算 <code>f a log³ b</code>。</p>
+<p><strong>证明骨架</strong>（四步）：</p>
+<ol><li><strong>Stirling</strong>：用 <code>log_stirlingSeq'_antitone</code> 得 <code>log(a!) ≤ a log a − a + (1 + log a/2)</code>。</li><li><strong>excess</strong>：展开 <code>jetSize</code>、<code>mainAsk</code>、<code>bigOmega</code>，证 <code>jetSize(a) − mainAsk ≤ a(w+G) + (1+log a/2)</code>——这里 <code>chowlaSelbergConst</code> 与 Stirling 项共同作用（对应"消项表"第一行）。</li><li><strong>level</strong>：由 <code>logLevelTarget</code> 与 <code>log_N_mem_window</code> 得 <code>m(w+G) − (G + 15/2·log b) ≤ log N</code>——这就是水平 <code>N</code> 支付超额（"消项表"第二行）。</li><li><strong>calc 合流</strong>：首行恒等式展开 <code>heightPerRow</code>；代入 2、3 后 <code>m·a·(w+G)</code> 项相消；末行用 <code>D.le_of_hasLogBound</code> 收到 <code>budget</code>。</li></ol>
+<p><strong>依赖</strong>：<code>log_stirlingSeq</code> 系列、<code>Data.jetSize</code>/<code>mainAsk</code>/<code>remainder</code>、<code>logLevelTarget</code>、<code>D.le_of_hasLogBound</code>。</p>
+<h2 id="3-3-引理-exists_rat_log_eq_and_padic_norm_eq-shortandenough-lean-21-26-构造-除数-q">3.3 引理：<code>exists_rat_log_eq_and_padic_norm_eq</code>（<code>ShortAndEnough.lean:21–26</code>）——构造"除数 q"</h2>
+<p><strong>陈述</strong>：对有限素数集 <code>T</code> 与在 <code>T</code> 外为零的整数族 <code>g_l</code>，存在有理数 <code>q &gt; 0</code> 使 <code>log q = ∑_{l∈T} g_l log l</code>，且在每个素数 <code>l</code> 处 <code>‖q‖_l = ‖l‖_l^{g_l}</code>。</p>
+<p><strong>证明</strong>：直接取 <code>q = ∏_{l∈T} l^{g_l}</code>（允许负指数）；p-adic 赋范因互素性只剩单个因子。</p>
+<p><strong>作用</strong>：在 <code>short_forms</code> 中取 <code>T = nonsplitPrimes ∪ {N}</code>、<code>g_l = ⌊allowedLoss_l − 𝟙_{非分裂}·gain_l⌋</code>，造出"<code>q</code> 把收益除掉、再减去允许损失"的有理数——这把"可除性"翻译成一个具体的缩放因子。</p>
+<h2 id="3-4-引理-data-short_forms-定理-a-本体-shortandenough-lean-138-168">3.4 引理：<code>Data.short_forms</code>（定理 A 本体，<code>ShortAndEnough.lean:138–168</code>）</h2>
+<p><strong>陈述</strong>（精简）：存在 <code>q &gt; 0</code> 与 <code>B_s = q·projectedPoincare(s)</code>，使得</p>
+<ul><li>(a) 满足 <code>‖Θ₁ B_s φ‖²_σ ≤ exp(h_main − m·rem + 𝓑 log b)</code> 的整分歧列 <code>φ</code> 张成分歧列空间；</li><li>(b) 对任意有限 <code>t ⊆ 𝖦</code> 与取自 <code>⋃_{s∈t} B_s(integralRamified)</code> 的族 <code>y</code>，有 <code>IndexLe y (#t·dim(columns)·𝓑)</code>。</li></ul>
+<p><strong>证明骨架</strong>：</p>
+<ol><li>用 3.3 造 <code>q</code>（"divides out the gains, less the allowed losses"）。</li><li>取 seesaw 恒等式选出的常数、群与集合 <code>(Ψ, G, S)</code>。</li><li>(a) 由 <code>normSqAt_goodProjTranslate_le</code> 与 <code>weylNormSq_Bmu_le</code> 控制范数，<code>grw [heightPerRow_le]</code> 代入 3.2 的上界，再用 <code>sum_allowedLoss_mul_log_le</code> 收口。</li><li>(b) 由 <code>exists_indexDvd_Bmu_divisible</code>、<code>IndexDvd.sup</code> 造 index 见证，把整除转成行列式下界（<code>Valuation.integers.le_of_dvd</code>、<code>norm_p_eq_inv</code>）。</li></ol>
+<p><strong>依赖</strong>：<code>D.seesaw</code>、<code>heightPerRow_le</code>、<code>weylNormSq_Bmu_le</code>、<code>exists_indexDvd_Bmu_divisible</code>、<code>D.span_short_ramifiedColumns</code> 等。</p>
+<h2 id="3-5-定理-a-的支撑引理-逐条速览">3.5 定理 A 的支撑引理（逐条速览）</h2>
+<table><thead><tr><th>引理</th><th>位置</th><th>作用</th></tr></thead><tbody>
+<tr><td><code>Data.span_short_ramifiedColumns</code></td><td><code>Columns/SizeEstimates</code></td><td>短列张成分歧列</td></tr>
+<tr><td><code>Data.weylNormSq_Bmu_le</code></td><td>同上</td><td>提升链在所有共轭处的范数上界</td></tr>
+<tr><td><code>Data.exists_indexDvd_Bmu_divisible</code></td><td>同上</td><td>提升链的可除性与小指数</td></tr>
+<tr><td><code>Data.IsGoodDatum.exists_hecke_transfer</code></td><td><code>TwistedHecke/</code></td><td>Hecke 转移：可除性的机器（related work: Arsovski；Liu–Truong–Xiao–Zhao 等）</td></tr>
+<tr><td><code>Data.normSqAt_goodProjTranslate_le</code>、<code>goodProjTranslate_mem_integralForms</code></td><td><code>Columns/</code></td><td>投影 Poincaré 的范数界与整性</td></tr>
+<tr><td><code>sum_allowedLoss_mul_log_le</code></td><td><code>ShortAndEnough</code></td><td>允许损失的总预算</td></tr>
+<tr><td><code>Data.logLevelTarget</code>、<code>log_N_mem_window</code></td><td><code>Data/</code></td><td>水平 <code>N</code> 的选取窗口</td></tr>
+</tbody></table>
+<p>关于 <code>exists_hecke_transfer</code> 一类的引理，代码注释列出大量 related work（Rallis、Lafforgue、Berger、Prasanna、Gross 等）。按项目约定，这些是"已知类似结果/出处"，<strong>不是证明依赖的公理</strong>；每一步仍由 Mathlib 证明。</p>
+<hr>
+<h1 id="第-4-章-定理-b-足够的形式-enough-forms">第 4 章　定理 B：足够的形式（enough forms）</h1>
+<blockquote>本章对应 <code>ShortAndEnough.lean</code>、<code>New/Filling/</code>、<code>New/RealPlace/</code>、<code>New/DiscreteSeries/</code>。</blockquote>
+<p><strong>定理 B 的一句话</strong>：存在少量平移 <code>s ∈ 𝖦</code>，使投影 Poincaré 像的张成覆盖目标空间的绝大部分（比例 <code>1 − 4/b²</code>）。它回答："定理 A 造出的短形式够不够多，能否张满目标？"</p>
+<h2 id="4-1-引理-data-enough_forms-定理-b-本体-shortandenough-lean-173-178">4.1 引理：<code>Data.enough_forms</code>（定理 B 本体，<code>ShortAndEnough.lean:173–178</code>）</h2>
+<p><strong>陈述</strong>：</p>
+<pre><code class="lang-lean">0 &lt; finrank ℂ D.Column ∧ 0 &lt; D.rowDim ∧
+∃ t, #t * finrank ℂ D.Column ≤ 5 * D.rowDim * log(1 + D.b ^ 2) ∧
+  (1 - 4 / D.b ^ 2) * D.rowDim ≤ finrank ℂ (⨆ s ∈ t, (D.projectedPoincare s).range)</code></pre>
+<p><strong>直觉</strong>：只需 <code>#t·dim(columns) ≤ 5·dim(rows)·log(1+b²)</code> 个平移，就能张成至少 <code>(1−4/b²)·dim(rows)</code> 维——"少数平移张满"。缺失的 <code>4/b²</code> 份额正是后面用 <code>crude_rows</code> 补全的部分。</p>
+<p><strong>证明</strong>：列非零来自 <code>columnCoords.nontrivial</code>；行非零来自 <code>finrank_rows_ne_zero</code>；核心调用 <code>exists_few_translates</code>（<code>Heights/OneDeterminant.lean:97</code>）配上 <code>D.ramifiedColumns_fill_rows</code>，再用 <code>finrank_mono</code> 把维数下界转移到 <code>projectedPoincare</code> 的像。</p>
+<h2 id="4-2-引理-data-ramifiedcolumns_fill_rows-与-exists_few_translates">4.2 引理：<code>Data.ramifiedColumns_fill_rows</code> 与 <code>exists_few_translates</code></h2>
+<ul><li><strong><code>ramifiedColumns_fill_rows</code></strong>（定理 B 的核心，<code>New/Columns/</code>）：证明分歧列的平移能填满行空间。related work: Rallis (1982)、V. Lafforgue (2011) 等。</li><li><strong><code>exists_few_translates</code></strong>：一个线性代数/群作用引理——若一族子空间在群作用下张成全空间，则存在少量平移已经张成"几乎全部"。它把"填满"量化为 <code>log(1+b²)</code> 级别的平移数。</li></ul>
+<h2 id="4-3-filling-模块-第二矩与-filling">4.3 Filling 模块：第二矩与 filling</h2>
+<p>定理 B 的解析来源在 <code>New/Filling/</code>（related work: Friedberg、Jacquet、Blomer–Buttcane、Petersson 等）：</p>
+<table><thead><tr><th>引理</th><th>作用</th></tr></thead><tbody>
+<tr><td><code>Filling.sum_le_of_positive_type</code></td><td>Poincaré 级数和的第二矩</td></tr>
+<tr><td><code>Filling.CharsAgree.exists_hasLevel</code></td><td>字符一致 ⇒ 存在水平</td></tr>
+<tr><td><code>Filling.energy_le_of_level_pairs</code> / <code>energy_le_of_linkEnergy_le</code></td><td>crude bound 系列</td></tr>
+<tr><td><code>Filling.lintegral_classCutoff_eq_unipCovolume</code></td><td>幺幂余体积的显式值</td></tr>
+<tr><td><code>Filling.HasLevel.norm_shared_vector_lt</code></td><td>block bound：共享向量很短</td></tr>
+<tr><td><code>Filling.enorm_amplitudeSum_le_classSize</code></td><td>振幅和的块估计</td></tr>
+</tbody></table>
+<p>这些引理合起来构成"<code>IsSpread</code>"性质：Poincaré 级数的平移在目标空间中是"铺开"的（spread），从而 <code>exists_translate_finrank_comap_le</code> 给出少数平移即可张满。</p>
+<h2 id="4-4-realplace-与-discreteseries">4.4 RealPlace 与 DiscreteSeries</h2>
+<ul><li><strong><code>Gauge.formModulus_sq_le_of_heads</code></strong>（<code>RealPlace/LocalTheorem.lean</code>）：局部定理——用 Bessel 函数与 Kloosterman 型积分控制形式在实位处的模（related work: Muić、Miličić、Wallach、Michel–Ramakrishnan–Yang 等）。</li><li><strong><code>norm_poincare_period_sub_le</code></strong>（<code>DiscreteSeries/</code>）：离散级数系数与大 Bessel 函数的估计，服务定理 B 与 C 的周期控制（related work: Nelson–Venkatesh、H. He、B. Sun）。</li></ul>
+<hr>
+<h1 id="第-5-章-定理-c-整形式很长-integral-forms-are-long">第 5 章　定理 C：整形式很长（integral forms are long）</h1>
+<blockquote>本章对应 <code>LongForms.lean</code>、<code>New/Selmer/</code>、<code>New/Rows/</code>、<code>New/Exchange/</code>、<code>New/Heights/</code>。这是下界链，证明的核心图形在这里完成。</blockquote>
+<p><strong>定理 C 的一句话</strong>：若一族 <code>n ≥ (1−4/b²)·dim(rows)</code> 个线性无关的行，指数 ≤ δ，且未扭曲提升的平方余体积 ≤ <code>e^V</code>，则 <code>dim(rows)·(h_main − 3L) ≤ V + 2δ</code>——即"整形式很长"，给出 <code>h_main</code> 的下界。</p>
+<h2 id="5-1-引理-exists_isfitfamily-selmer-fittwistsexist-lean-24">5.1 引理：<code>exists_isFitFamily</code>（<code>Selmer/FitTwistsExist.lean:24</code>）</h2>
+<p>造一族扭曲 <code>θ ι</code>（每个 <code>ι : ℂ ≃ ℚ̄_ℓ</code> 一个），满足同余约束 <code>IsFitFamily</code>。related work: Ribet 型 Fitting 理想、扭曲降低 Selmer 秩（Dasgupta–Kakde–Silliman–Wang、Bellaïche–Chenevier、Prasanna、Klosin、Mazur–Rubin 等）。它是下界链的起点：为"在每个 p-adic 位分开处理"提供扭曲参数。</p>
+<h2 id="5-2-引理-volume_iota_eq_prod_liftvolume-rows-rowvolume-lean">5.2 引理：<code>volume_iota_eq_prod_liftVolume</code>（<code>Rows/RowVolume.lean</code>）</h2>
+<p>链的体积 = 常数 × 各 lift 体积之积：<code>𝔷(ϑ) = ‖c ϑ‖^D · ∏_j λ_j(ϑ)</code>。这是把"整条提升链的行列式"分解为"m 个单提升的行列式"的关键分解。</p>
+<h2 id="5-3-引理-heightle_liftvolume_ratio-rows-liftvolumeheight-lean-103">5.3 引理：<code>heightLe_liftVolume_ratio</code>（<code>Rows/LiftVolumeHeight.lean:103</code>）</h2>
+<p>每个 lift 相对平凡扭曲多赚 <code>rowDim·k</code> 的高度：<code>HeightLe</code> 估计说，单个提升体积比 <code>liftVolume(1,j)/liftVolume(θ ι,j)</code> 的高度 ≤ <code>k(log b·𝓑₀ − 𝖴)</code>。related work 极长（C. Wu、Ginzburg–Jiang–Soudry、Jiang–Wu、Bannai–Kobayashi、Poor–Yuen、Khuri-Makdisi、T. Yang、Hida 等）。</p>
+<h2 id="5-4-两个比率的高度-longforms-lean-19-58">5.4 两个比率的高度（<code>LongForms.lean:19–58</code>）</h2>
+<p><strong><code>heightLe_volume_ratio_sq</code></strong>（2.1）：若 <code>θ ι</code> 是 <code>IsFitFamily</code>，则族 <code>𝔷(1)²/𝔷(θ ι)²</code> 的高度 ≤ <code>2·rowDim·(2·logB·budget − h_main)</code>。 证明：用 5.2 分解体积；<code>m</code> 个 lift 的高度（每 lift <code>D(log b·𝓑₀ − 𝖴)</code>，且 <code>m·k·𝓑₀ = budget</code>、<code>m·k·𝖴 = h_main</code>）经 <code>HeightLe.prod</code> 合并；常数项高度 <code>2·logB·budget</code>；最后 <code>field_simp</code> 化简系数。</p>
+<p><strong><code>heightLe_volume_rows</code></strong>（2.2）：族 <code>𝔷(θ ι)/𝔷(1)</code> 的高度 ≤ <code>V + 2δ + rowDim·b</code>。 证明：取 index 见证与 <code>crude_rows</code>（补全基的"较粗形式"）；用 <code>exists_extend_basis_of_span_eq_top</code> 把 <code>y</code> 补成基；用 <code>one_determinant</code>（<code>Heights/OneDeterminant.lean:129</code>）配合余体积界 <code>hV</code> 估行列式；最后把 <code>2δ + D·b</code> 压进 <code>2δ + D·logB·budget</code>。</p>
+<h2 id="5-5-引理-data-integral_forms_long-定理-c-本体-longforms-lean-63-71">5.5 引理：<code>Data.integral_forms_long</code>（定理 C 本体，<code>LongForms.lean:63–71</code>）</h2>
+<p><strong>证明骨架</strong>（这是全证明最漂亮的几行之一）：</p>
+<ol><li>取 <code>exists_isFitFamily</code> 的扭曲族与体积分解 <code>Z</code>。</li><li><strong>乘积公式</strong>：<code>(𝔷θ/𝔷1)² · (𝔷1²/𝔷θ²) = 1</code>，而常数族 <code>1</code> 的高度 ≥ 0（<code>HeightLe.nonneg</code>）。于是 5.4 两个高度估计之和 ≥ 0：</li></ol>
+<pre><code>   0 ≤ 2(V + 2δ + rowDim·b) + 2·rowDim·(2·logB·budget − h_main)</code></pre>
+<ol><li><code>linarith</code> 配合 <code>rowDim·b ≤ rowDim·(logB·budget)</code>（<code>D.le_of_hasLogBound</code>）得 <code>rowDim·(h_main − 3L) ≤ V + 2δ</code>。</li></ol>
+<p><strong>核心机制</strong>：高度的可加性与乘积公式——把两个"比率"的高度相加，体积项抵消，只剩主量与误差。这是 Gelfond–Schnirelman 型论证在 height 语言中的体现。</p>
+<h2 id="5-6-引理-data-exists_family_covolumesq_le-a-b-合流-longforms-lean-78-92">5.6 引理：<code>Data.exists_family_covolumeSq_le</code>（A+B 合流，<code>LongForms.lean:78–92</code>）</h2>
+<p>取 <code>short_forms</code> 的 <code>(q,B,S,index)</code> 与 <code>enough_forms</code> 的 <code>t</code>；令 <code>Y = ⋃_{s∈t} B_s(S)</code>，用 <code>exists_fun_fin_finrank_span_eq</code> 取一组基 <code>y</code>。输出：</p>
+<pre><code>∃ n, ∃ y, LinearIndependent ℂ y ∧
+  (1 − 4/b²)·rowDim ≤ n ∧
+  (∃ δ ≤ 5·rowDim·log(1+b²)·budget, IndexLe y δ) ∧
+  ∀ σ, covolumeSq (D.Θ 1 ∘ y) σ ≤ exp(n·(h_main − m·rem + 𝓑 log b))</code></pre>
+<p>这正好满足定理 C 的假设，供 <code>star_inequality</code> 直接调用。</p>
+<hr>
+<h1 id="第-6-章-主不等式-三条线的合流">第 6 章　主不等式 (⋆)：三条线的合流</h1>
+<blockquote>本章对应 <code>New/Main.lean:121–145</code>。</blockquote>
+<h2 id="6-1-star_inequality-的精确陈述与逐行解读">6.1 <code>star_inequality</code> 的精确陈述与逐行解读</h2>
+<pre><code class="lang-lean">lemma star_inequality {P} {D : Data P} :
+  D.m * D.remainder ≤ D.logB ^ 2 * D.budget</code></pre>
+<p>即 <code>m·rem ≤ (log b)²·𝓑</code>。注释称它为"加权非分裂素数的上界"。</p>
+<p><strong>证明逐段解读</strong>（这是整份证明的收束点，值得逐句看）：</p>
+<p><strong>第一段：设元与粗界。</strong></p>
+<pre><code>d := rowDim（&gt;0），  L := logB·budget，
+h := mainHeight − m·remainder + L
+crude : −h ≤ b²·x⁹⁹</code></pre>
+<p><code>crude</code> 来自 <code>abs_mainHeight_add_remainder_le</code>（4.2 节的粗界）：<code>|h_main| + m|rem| ≤ b² x⁹⁹</code>。</p>
+<p><strong>第二段：上界（定理 A+B）与下界（定理 C）拼成夹逼。</strong></p>
+<pre><code>d·(mainHeight − 3L) ≤ d·h + (d−n)·(−h) + 2δ        -- 由 integral_forms_long
+                    ≤ d·h + 4/b²·d·(b²x⁹⁹) + 2·(5·d·log(1+b²)·budget)</code></pre>
+<p>第一步是定理 C：<code>rowDim·(h_main − 3L) ≤ V + 2δ</code>，代入 <code>V ≤ n·h</code>（来自 <code>exists_family_covolumeSq_le</code> 的余体积界 <code>exp(n·h)</code>，取对数）后整理，其中 <code>(d−n)·(−h)</code> 是缺失维度（<code>n ≥ (1−4/b²)d</code>）的贡献。第二步用 <code>crude</code> 控制缺失维度、<code>index</code> 控制 <code>δ</code>。</p>
+<p><strong>第三段：消项与收口。</strong> 展开 <code>h = mainHeight − m·rem + L</code> 后 <code>d·h</code> 里的 <code>h_main</code> 与上界端相消；除以 <code>d &gt; 0</code> 得</p>
+<pre><code>m·rem ≤ 4L + 4·x⁹⁹ + 10·log(1+b²)·budget</code></pre>
+<p>最后一行 <code>D.le_of_hasLogBound</code> ——用尺度表自动验证右端 ≤ <code>(log b)²·budget</code>。∎</p>
+<h2 id="6-2-什么在哪里抵消-表-new-main-lean-77-88-原文">6.2 "什么在哪里抵消"表（<code>New/Main.lean:77–88</code>，原文）</h2>
+<table><thead><tr><th>量</th><th>在何处抵消</th></tr></thead><tbody>
+<tr><td><code>𝖴</code>（<code>dirCost</code>）作为 <code>h_main</code></td><td>上界对下界，<code>star_inequality</code> 最后一步</td></tr>
+<tr><td><code>chowlaSelbergConst</code> 在周期 <code>bigOmega</code>、Stirling 中</td><td><code>heightPerRow_le</code> 的 <code>excess</code> 一行</td></tr>
+<tr><td><code>m(w̄ + G)</code>，<code>logLevelTarget</code> 的主项</td><td><code>heightPerRow_le</code> 第三步（水平 vs m 个 excess）</td></tr>
+<tr><td><code>log x</code>、<code>log x₁</code>、<code>−1−chowlaSelbergConst</code></td><td><code>remainder_eq</code> 中素数求和 vs <code>mainAsk</code></td></tr>
+</tbody></table>
+<p>这张表是理解证明"为什么常数都对得上"的钥匙：<code>chowlaSelbergConst</code>（Selberg–Chowla 常量）在 CM 周期 <code>bigOmega</code> 与 Stirling 展开中以相反符号出现，故消失；水平 <code>N</code> 的对数恰被 <code>m</code> 个 excess 的主项抵消；素数和的常数项被 <code>mainAsk</code> 的均值抵消。剩下的只有误差预算。</p>
+<h2 id="6-3-素数和线-remainder_eq-与粗界">6.3 素数和线：<code>remainder_eq</code> 与粗界</h2>
+<ul><li><strong><code>Data.remainder_eq</code></strong>（<code>ShortAndEnough.lean:86–112</code>）：</li></ul>
+<pre><code>  rem = a·(#thick·(R_{N₀}(x) − R_{N₀}(x₁)) + #tops·R₁(x₁))</code></pre>
+<p>证明用"当 τ 跑过 tops 时，<code>−ν τ</code> 恰好命中每个 thick place（若 <code>ν ≡ 1 mod N₀</code>）"的重指标（<code>Equiv.divRight</code>），把素数和改写成 <code>primeError</code> 组合；模 1 的常数由 <code>re_logDerivMean_one = −1−chowlaSelbergConst</code> 给出；主项在差中相消。related work: Davenport, <em>Multiplicative Number Theory</em>。</p>
+<ul><li><strong><code>Data.abs_mainHeight_add_remainder_le</code></strong>：<code>|h_main| + m|rem| ≤ b² x⁹⁹</code>，用 <code>|λ(ν)| ≤ 2ν</code> 界住素数求和。</li></ul>
+<hr>
+<h1 id="第-7-章-单侧界-选取第二尺度">第 7 章　单侧界：选取第二尺度</h1>
+<blockquote>本章对应 <code>New/Main.lean:149–167</code>、<code>PrimeError.lean</code>、<code>OneSidedCriterion.lean:41–100</code>。</blockquote>
+<h2 id="7-1-primeerror-与-ispolar">7.1 <code>primeError</code> 与 <code>IsPolar</code></h2>
+<p><code>primeError d M x = R_M(x)</code> 是加权非分裂素数之和的余项（<code>PrimeError.lean:38</code>）。四个基础定义：<code>lambdaClass</code>（权重 <code>λ(ν)=Λ(ν)(1−(ν/d))</code>，ν≡1 mod M）、<code>lambdaSum</code>、<code>logDerivMean</code>、<code>primeError</code>。关键引理：</p>
+<ul><li><strong><code>re_logDerivMean_one</code></strong>（<code>:52</code>）：<code>Re logDerivMean(1) = −1 − chowlaSelbergConst d</code>；</li><li><strong><code>primeError_eq_sum</code></strong>（<code>:60</code>）：把 <code>R_M(z)</code> 写成 <code>∑_{ν≤A} λ(ν)(A/ν − A/z)⁺/A − log z/φ(M) − Re logDerivMean(1)</code>（Davenport 型有限恒等式）；</li><li><strong><code>isPolar_primeError</code></strong>（<code>:69</code>）：若 <code>d ≡ 7 mod 8</code> 且 <code>M.Coprime d</code>，则 <code>v ↦ R_M(e^v)</code> 是 <strong><code>IsPolar</code></strong> 的——其 Laplace 变换在 <code>Re s &gt; 0</code> 亚纯、至多一阶极点，留数为</li></ul>
+<p><code>∑_ξ (ord L̃(ξ) − ord L̃(ξ(·/d))) / (φ(M) s(1−s))</code>。 这是把"素数和"翻译成"L 函数零点"的解析桥梁。</p>
+<p><code>IsPolar</code> 的定义（<code>Lib/Analytic/Landau/PolarLandau.lean</code>）：函数 <code>E = O(e^v)</code>，其变换 <code>∫₀^∞ E(v)e^{(1−s)v}dv</code> 在 <code>Re s &gt; 0</code> 亚纯、至多单极点、给定留数。</p>
+<h2 id="7-2-ispolar-exists_window_sub_mul_le-长窗中的好第二尺度">7.2 <code>IsPolar.exists_window_sub_mul_le</code>：长窗中的好第二尺度</h2>
+<p><strong>陈述</strong>（<code>OneSidedCriterion.lean:73–100</code>）：若 <code>E, E'</code> 都是 <code>IsPolar</code>，则对一切充分大的 <code>t</code> 与任意 <code>X ∈ [0, e^t]</code>，存在 <code>u ∈ [t, t²]</code> 使</p>
+<pre><code>E(u) − X·E'(u) ≤ e^{−t}.</code></pre>
+<p><strong>直觉</strong>：这是 Pintz / Kaczorowski 型的"选点"引理——在一个长窗口里总能找到一个点，使两个 polar 函数的线性组合很小。related work 正是 Pintz（π(x)−li(x) 变号）、Kaczorowski（余项变号）。</p>
+<p><strong>证明骨架</strong>：先用矩估计 <code>IsPolar.eventually_moment_le</code>（积分号下求导 + Taylor 余项截断，得 <code>|∫ v^k e^{−3v}E| ≤ k!·t/R^k</code>）；反设对所有 <code>u∈[t,t²]</code> 组合都 <code>&gt; e^{−t}</code>，构造一个在 <code>(0,∞)</code> 上积分显然 ≥ 0 的函数，再用 <code>k ≈ t²/9</code> 的 Laplace 变换逐项估计证明三项各 ≤ 负项的三分之一，从而积分 &lt; 0，矛盾。</p>
+<h2 id="7-3-eventually_primeerror_le_rpow-单侧界">7.3 <code>eventually_primeError_le_rpow</code>：单侧界</h2>
+<p><strong>陈述</strong>（<code>Main.lean:149–167</code>）：对参数 <code>P</code> 与 <code>0 &lt; ε &lt; 1/100</code>，</p>
+<pre><code>∀ᶠ x in atTop, primeError P.d P.N₀ x ≤ x^(8ε − 1/2).</code></pre>
+<p><strong>证明骨架</strong>：</p>
+<ol><li><code>exists_data P</code> 取数据 <code>D</code>（<code>log b = x^ε</code>）。</li><li>用 <code>isPolar_primeError</code>（模 <code>N₀</code> 与模 <code>1</code> 两次）得两个 polar 函数；调用 7.2 的窗口引理，选 <code>u = log x₁ ∈ [t,t²]</code>（<code>t = 10⁶ log x</code>）使</li></ol>
+<p><code>R_{N₀}(x) − (#tops/#thick)·R₁(x₁) ≤ x^{−10⁶}</code>。</p>
+<ol><li>把 <code>D</code> 的 <code>logX₁</code> 改成 <code>u</code> 得 <code>D'</code>；用 <code>remainder_eq</code>、<code>tops</code>、<code>card_placeClass_eq</code> 解出</li></ol>
+<p><code>primeError_{N₀}(x) = D'.m·D'.remainder/(D'.m·D'.a·#thick) + (R_{N₀}(D'.x₁) − (#tops/#thick)R₁(D'.x₁))</code>。</p>
+<ol><li>第一项用 <code>star_inequality</code> 界住（<code>≤ f a log⁵b/(m·a·#thick) ≤ φ(N₀) log⁶ b/√x</code>，再 <code>log b = x^ε</code>）；第二项用窗口引理的 <code>x^{−10⁶}</code>。合并得结论。</li></ol>
+<p><strong>这是全证明的"物理内容"所在</strong>：(⋆) 提供 <code>m·rem</code> 的上界，窗口引理提供"差分 <code>R(x)−cR(x₁)</code> 很小"，两者相加给出单点 <code>R(x)</code> 的单侧上界 <code>x^{−1/2+8ε}</code>。</p>
+<hr>
+<h1 id="第-8-章-landau-判别-从单侧界到无零点半平面">第 8 章　Landau 判别：从单侧界到无零点半平面</h1>
+<blockquote>本章对应 <code>OneSidedCriterion.lean:28–36</code>、<code>Lib/Analytic/Landau/PolarLandau.lean</code>。</blockquote>
+<h2 id="8-1-entirel_ne_zero_of_primeerror_le-landau-引理式判别">8.1 <code>entireL_ne_zero_of_primeError_le</code>（Landau 引理式判别）</h2>
+<p><strong>陈述</strong>：设 <code>β &gt; 1/2</code>，<code>a : ZMod M</code> 为单位，且每个素数 <code>d ≡ a</code> 都满足 <code>d ≡ 7 mod 8</code>、<code>M.Coprime d</code>、<code>∀ᶠ x, primeError d M x ≤ x^{β−1}</code>。则对任意 <code>χ mod M</code>、<code>ρ</code> 满足 <code>β &lt; Re ρ</code>，有 <code>entireL χ ρ ≠ 0</code>（<code>entireL</code> 是去掉极点的完备 L 函数）。</p>
+<p><strong>直觉</strong>：若 L 函数在 <code>Re s &gt; β</code> 有零点，则 <code>R_M(x)</code> 的 Laplace 变换（7.1 的 polar 函数）在该处有极点，留数与零点阶数相关；但单侧上界 <code>R_M(x) ≤ x^{β−1}</code> 迫使 Laplace 变换在 <code>Re s &gt; β−1</code> 解析，特别在 <code>ρ</code> 处无极点——矛盾。</p>
+<p><strong>证明骨架</strong>：</p>
+<ol><li><code>exists_entireL_quadTwist_ne_zero</code> 取素数 <code>d,e</code> 与二次扭曲，使 <code>entireL(χ·(·/d))</code> 在 <code>β+i|ρ.im|</code> 非零；</li><li>由 <code>isPolar_primeError</code>（<code>(h d e).1.elim</code>）得 polar 函数，用 <code>IsPolar.landau</code> 把单侧界转成留数为 0（<code>β &lt; Re ρ ⇒ r(ρ)=0</code>）；</li><li><code>tendsto_sub_mul_logDeriv_entireL</code> 把"留数为 0"转成 <code>entireL(χ·(·/d)) ρ ≠ 0</code>；</li><li>把二次扭曲的非零传回 <code>entireL χ ρ ≠ 0</code>。</li></ol>
+<p>related work：Landau（1905）、Montgomery–Vaughan（<em>MTN I</em> §15）、M. Suzuki（2024）——"对 <code>1 mod q</code> 素数的加权和单侧界 + 无实零点 ⇒ 无零半平面"的经典路线。</p>
+<h2 id="8-2-为什么这条路线有效">8.2 为什么这条路线有效</h2>
+<p>经典 Dirichlet 类数/零点-free 区域证明依赖 <code>L(1,χ) ≠ 0</code>；这里的方法不同：它从<strong>素数计数的单侧不等式</strong>直接排除半平面零点。关键在于 polar 函数的留数公式（7.1）把零点阶数编码为留数，而单侧界让 Landau 引理强制留数为零。这就是 "Gelfond–Schnirelman method" 的本质：用素数和的符号/大小信息反推 L 函数的零点分布。</p>
+<hr>
+<h1 id="第-9-章-收尾-grh-rh-与零点落线">第 9 章　收尾：GRH、RH 与零点落线</h1>
+<blockquote>本章对应 <code>New/Main.lean:174–204</code>。</blockquote>
+<h2 id="9-1-new-grh-核心结论-main-lean-174-190">9.1 <code>New.grh</code>：核心结论（<code>Main.lean:174–190</code>）</h2>
+<p><strong>陈述</strong>：<code>DirichletLNonvanishingRightOfHalf</code>，即定理 3。</p>
+<p><strong>证明骨架</strong>：</p>
+<ol><li>给定 <code>χ mod q</code>、<code>ρ</code> 满足 <code>Re ρ &gt; 1/2</code> 且非极点例外。令</li></ol>
+<p><code>ε := (min(ρ.re, 1) − 1/2)/51</code>，则 <code>ε &gt; 0</code>、<code>ε &lt; 1/100</code>、<code>8ε + 1/2 &lt; ρ.re</code>。</p>
+<ol><li>把 <code>χ</code> 换级到模 <code>N₀ = 18480·q</code> 与剩余类 <code>N₀/2 − 1 = 9240q − 1</code>（其平方 mod <code>N₀</code> 为 1，是单位）；由 <code>LFunction_changeLevel</code> 得 <code>entireL (χ.changeLevel …) ρ = 0</code>。</li><li>调用 8.1 的 <code>entireL_ne_zero_of_primeError_le (β := 8ε + 1/2)</code>：</li></ol>
+<ul><li><code>β &gt; 1/2</code>：由 <code>ε&gt;0</code>；</li><li><code>a = 9240q − 1</code> 是 <code>ZMod N₀</code> 的单位：<code>(9240q−1)² = 1</code>；</li><li>每个素数 <code>d ≡ a (mod N₀)</code> 给出参数 <code>P</code>（<code>N₀,d</code> 满足 <code>Parameters</code>），而所需的单侧界正是第 7 章的 <code>eventually_primeError_le_rpow P</code>。</li></ul>
+<ol><li>于是 <code>entireL χ ρ ≠ 0</code>，与假设零点矛盾。∎</li></ol>
+<h2 id="9-2-new-zeros_on_line-l-函数零点落线-main-lean-194-196">9.2 <code>New.zeros_on_line</code>：L 函数零点落线（<code>Main.lean:194–196</code>）</h2>
+<p><strong>陈述</strong>：<code>DirichletLNonvanishingRightOfHalf → DirichletLZerosOnLine</code>（定理 3 ⇒ 定理 4）。</p>
+<p><strong>证明</strong>：若 <code>0 &lt; Re s &lt; 1</code>、<code>L(s,χ)=0</code> 且 <code>Re s ≠ 1/2</code>，则 <code>1−s</code> 落在 <code>Re &gt; 1/2</code> 半平面。函数方程 <code>LFunction_one_sub_eq_zero</code>（<code>Lib/General/NumberTheory/ZeroSymmetry.lean:27–33</code>）说：<code>L(s,χ)=0 ⇒ γ-因子为零 或 L(1−s, χ⁻¹)=0</code>；<code>Complex.Gammaℝ_ne_zero_of_re_pos</code> 排除 gamma 分支（因为 <code>0 &lt; Re s &lt; 1</code>），于是 <code>L(1−s,χ⁻¹)=0</code>，与定理 3 矛盾。代码用一行 <code>grind [...]</code> 完成。</p>
+<h2 id="9-3-new-zeta_zeros_on_line-ζ-零点落线-main-lean-200-204">9.3 <code>New.zeta_zeros_on_line</code>：ζ 零点落线（<code>Main.lean:200–204</code>）</h2>
+<p><strong>陈述</strong>：<code>DirichletLNonvanishingRightOfHalf → RiemannZetaZerosOnLine</code>（定理 3 ⇒ 定理 1/2）。</p>
+<p><strong>证明</strong>：取模 1（唯一特征，即主特征，<code>L(·,1)=ζ(·)</code>）；对 <code>s</code> 与 <code>1−s</code> 用定理 3，配合 <code>riemannZeta_zero</code>（<code>ζ(0) = −1/2</code>，排除边界）、<code>completedRiemannZeta_one_sub</code>、<code>Complex.Gammaℝ_eq_zero_iff</code>（排除 gamma 零点），得 ζ 的非平凡零点都在 <code>Re s = 1/2</code>。∎</p>
+<h2 id="9-4-五个定理如何汇总">9.4 五个定理如何汇总</h2>
+<p><code>src/Main.lean</code> 全文只有 13 行有效代码：</p>
+<pre><code class="lang-lean">theorem riemannHypothesis : RiemannHypothesis := New.zeta_zeros_on_line New.grh
+theorem riemannZeta_eq_zero_re : RiemannZetaZerosOnLine := riemannHypothesis
+theorem LFunction_ne_zero_of_half_lt_re : DirichletLNonvanishingRightOfHalf := New.grh
+theorem LFunction_eq_zero_re : DirichletLZerosOnLine := New.zeros_on_line New.grh
+theorem LFunction_eq_zero_re_of_isPrimitive : PrimitiveDirichletLZerosOnLine :=
+  fun N _ χ _ ↦ LFunction_eq_zero_re N χ</code></pre>
+<p>五个定理全部由 <code>New.grh</code> 一个核心结论（加函数方程）导出——这就是"为什么 <code>New.grh</code> 是整份证明的心脏"。</p>
+<hr>
+<h1 id="第-10-章-公理-可信性与文献对应">第 10 章　公理、可信性与文献对应</h1>
+<h2 id="10-1-公理集">10.1 公理集</h2>
+<p>本机实测（<code>#print axioms</code>，见 <code>verify_grh.sh</code>）：五个定理均只依赖</p>
+<pre><code>[propext, Classical.choice, Quot.sound]</code></pre>
+<table><thead><tr><th>公理</th><th>含义</th><th>为何可接受</th></tr></thead><tbody>
+<tr><td><code>propext</code>（命题外延性）</td><td><code>P ↔ Q ⇒ P = Q</code></td><td>Lean 核心逻辑标准公理，符合命题作为真值载体的语义</td></tr>
+<tr><td><code>Classical.choice</code>（选择公理）</td><td>从 <code>∃ x, P x</code> 非构造地取见证</td><td>等价于现代数学通行的选择原则；只使定义 <code>noncomputable</code></td></tr>
+<tr><td><code>Quot.sound</code>（商类型可靠性）</td><td><code>r a b ⇒ Quot.mk r a = Quot.mk r b</code></td><td>有理数、<code>ZMod N</code>、完备化等商结构的基础规则</td></tr>
+</tbody></table>
+<p>这三条是 Lean 4 标准环境中广泛接受的"安全"公理；项目未引入自定义公理，GRH 是被证明的定理而非假设。证明因此<strong>非计算性</strong>（不可提取算法），但<strong>内核可检验</strong>。</p>
+<h2 id="10-2-可信性边界-必须保留的限定">10.2 可信性边界（必须保留的限定）</h2>
+<ul><li>只依赖上述三公理，无 <code>sorry</code>、无额外公理。</li><li>构建、内核重放、Comparator 比对（README 记载）均已完成；本机复验了公理审计与完整编译。</li><li><code>Challenge.lean</code> 中的 <code>sorry</code> 仅用于 Comparator 对照，不被任何文件 import，不参与 <code>lake build</code>。</li><li><strong>但</strong>：项目 README 明确说 "only machine-checked; no mathematician has read the proof; there is no accompanying paper"；Lean 不检查注释与 GUIDE。本文的中文叙述是导读，不是数学审阅的替代品。</li></ul>
+<h2 id="10-3-文献对应-代码注释指向-非证明依赖">10.3 文献对应（代码注释指向，非证明依赖）</h2>
+<p>代码各文件头的 "Related work" 注释把所用思想对应到文献（均非证明依赖的公理）：</p>
+<table><thead><tr><th>数学思想</th><th>代码步骤</th><th>文献（注释所列）</th></tr></thead><tbody>
+<tr><td>Gelfond–Schnirelman 方法</td><td><code>(⋆)</code>、<code>eventually_primeError_le_rpow</code></td><td>Pritsker (2005)；Granville–Stark (2000)</td></tr>
+<tr><td>有限域曲线计数</td><td>素数加权计数、Hecke 除子界</td><td>Bombieri (1973)；Weil (1948)；van Frankenhuijsen (2008)</td></tr>
+<tr><td>Landau 单侧判别</td><td><code>entireL_ne_zero_of_primeError_le</code></td><td>Landau (1905)；Montgomery–Vaughan；M. Suzuki (2024)</td></tr>
+<tr><td>窗口选点</td><td><code>exists_window_sub_mul_le</code></td><td>Pintz (1976–78)；Kaczorowski (1984)</td></tr>
+<tr><td>素数求和有限恒等式</td><td><code>primeError_eq_sum</code></td><td>Davenport, <em>MTN</em></td></tr>
+<tr><td>Selberg–Chowla 常量</td><td><code>chowlaSelbergConst</code>、<code>bigOmega</code>、抵消表</td><td>Selberg–Chowla；代码常量 <code>γ − Re L′/L(1,(·/d))</code></td></tr>
+<tr><td>theta lift / seesaw / Siegel–Weil / Rallis</td><td>定理 A、B、C 的余体积与周期</td><td>Kudla (1984)；Gan–Qiu–Takeda (2014)；Rallis；J.-S. Li (1992)；T. Yang (1997)；Weil (1965)</td></tr>
+<tr><td>Shimura 簇、Galois 表示、p-adic Hodge</td><td><code>Lib/Shimura</code>、<code>Lib/GaloisRep</code>、<code>Selmer</code> 等背景</td><td>Shimura；Edixhoven–van der Geer–Moonen；Kisin 等</td></tr>
+</tbody></table>
+<p><code>REFERENCES.md</code> 统计 196 条引文：57 条"已比对且位置确认"、7 条"未比对"、30 条"二手确认位置"、102 条"找到作品、无位置"。</p>
+<h2 id="10-4-两个版本的关系">10.4 两个版本的关系</h2>
+<table><thead><tr><th>维度</th><th>可读版 <code>grh/</code></th><th>精简版 <code>grh-compact/</code>（本文）</th></tr></thead><tbody>
+<tr><td>行数</td><td>~300,000</td><td>~76,000</td></tr>
+<tr><td>文件</td><td><code>Lib</code> 495 + <code>New</code> 306</td><td><code>Lib</code> 573 + <code>New</code> 219</td></tr>
+<tr><td>主不等式位置</td><td><code>New/Reduction/MainInequality.lean</code> 等</td><td><code>New/Main.lean</code>（一个文件）</td></tr>
+<tr><td>结论</td><td>同样五定理</td><td>同样五定理（类型逐字相同）</td></tr>
+<tr><td>阅读体验</td><td>为可读性设计</td><td>"写得短，不是写得易读"</td></tr>
+</tbody></table>
+<p>谱系：Alpöge 原证明（alpo.ge/remark.pdf）→ 可读版 → 精简版；方法同一，结论同一，精简版重写了部分步骤。</p>
+<hr>
+<h1 id="附录-a-核心引理总表">附录 A　核心引理总表</h1>
+<p>按证明链顺序列出本文讲解的引理（行号以当前仓库为准；<code>S/E/L/O/P/M</code> 分别是 <code>ShortAndEnough</code>、<code>Endgame</code>、<code>LongForms</code>、<code>OneSidedCriterion</code>、<code>PrimeError</code>、<code>Main</code> 的缩写）。</p>
+<table><thead><tr><th>#</th><th>引理</th><th>位置</th><th>链位置 / 角色</th></tr></thead><tbody>
+<tr><td>1</td><td><code>structure Parameters</code></td><td><code>Data/Different.lean:21</code></td><td>固定参数 N₀、d</td></tr>
+<tr><td>2</td><td><code>Data.HasLogBound</code> / <code>le_of_hasLogBound</code></td><td><code>Data/Magnitudes.lean</code></td><td>尺度指数比较机制</td></tr>
+<tr><td>3</td><td><code>exists_data</code></td><td><code>Data/DataExist.lean</code></td><td>每个大 x 的 admissible data</td></tr>
+<tr><td>4</td><td><code>Data.mainHeight</code> / <code>mainAsk</code> / <code>remainder</code></td><td>S:32/36/42</td><td>核心记号</td></tr>
+<tr><td>5</td><td><code>heightPerRow_le</code></td><td>S:48</td><td>上界：水平 N 支付 excess</td></tr>
+<tr><td>6</td><td><code>exists_rat_log_eq_and_padic_norm_eq</code></td><td>S:21</td><td>定理 A：造除数 q</td></tr>
+<tr><td>7</td><td><code>short_forms</code></td><td>S:138</td><td><strong>定理 A</strong></td></tr>
+<tr><td>8</td><td><code>enough_forms</code></td><td>S:173</td><td><strong>定理 B</strong></td></tr>
+<tr><td>9</td><td><code>heightLe_volume_ratio_sq</code></td><td>L:19</td><td>下界：𝔷1²/𝔷θ² 的高度</td></tr>
+<tr><td>10</td><td><code>heightLe_volume_rows</code></td><td>L:39</td><td>下界：𝔷θ/𝔷1 的高度</td></tr>
+<tr><td>11</td><td><code>integral_forms_long</code></td><td>L:63</td><td><strong>定理 C</strong></td></tr>
+<tr><td>12</td><td><code>exists_family_covolumeSq_le</code></td><td>L:78</td><td>A+B 合流</td></tr>
+<tr><td>13</td><td><code>remainder_eq</code></td><td>S:86</td><td>素数和线</td></tr>
+<tr><td>14</td><td><code>abs_mainHeight_add_remainder_le</code></td><td>S:74</td><td>素数和粗界</td></tr>
+<tr><td>15</td><td><code>primeError</code> / <code>isPolar_primeError</code></td><td>P:38/69</td><td>素数和 → polar</td></tr>
+<tr><td>16</td><td><code>exists_window_sub_mul_le</code></td><td>O:73</td><td>选第二尺度</td></tr>
+<tr><td>17</td><td><code>star_inequality</code></td><td>M:121</td><td><strong>主不等式 (⋆)</strong></td></tr>
+<tr><td>18</td><td><code>eventually_primeError_le_rpow</code></td><td>M:149</td><td>单侧界</td></tr>
+<tr><td>19</td><td><code>entireL_ne_zero_of_primeError_le</code></td><td>O:28</td><td>Landau 判别</td></tr>
+<tr><td>20</td><td><code>New.grh</code></td><td>M:174</td><td><strong>GRH 核心</strong></td></tr>
+<tr><td>21</td><td><code>New.zeros_on_line</code> / <code>New.zeta_zeros_on_line</code></td><td>M:194/200</td><td>函数方程收尾</td></tr>
+<tr><td>22</td><td>五个定理</td><td><code>src/Main.lean</code></td><td>最终结论</td></tr>
+</tbody></table>
+<h1 id="附录-b-符号与字母表">附录 B　符号与字母表</h1>
+<p>摘自 <code>GUIDE.md</code>（精简版 §3 与完整版 §2），便于阅读代码注释。</p>
+<table><thead><tr><th>字母</th><th>Lean</th><th>含义</th></tr></thead><tbody>
+<tr><td><code>N₀, d</code></td><td><code>P.N₀, P.d</code></td><td><code>18480 ∣ N₀</code>；<code>d ≡ N₀/2−1 (mod N₀)</code> 的素数</td></tr>
+<tr><td><code>q₀,q₁,q₂</code></td><td>完整版 <code>P.q₀, D.q₁, P.q₂</code></td><td>模数参数（完整版记号）；<code>q₀</code> 即精简版的 <code>N₀</code>，是 18480 的倍数，商 <code>q = N₀/18480</code></td><td>`</td></tr>
+<tr><td><code>E, K</code></td><td><code>D.E</code>, <code>P.K</code></td><td><code>K=ℚ(√−d)</code>，<code>E=K(ζ_{N₁})</code></td></tr>
+<tr><td><code>x, x₁, b</code></td><td><code>D.logX, logX₁, logB</code></td><td>三个尺度，<code>log b ≪ x ≪ x₁ ≪ b</code></td></tr>
+<tr><td><code>m</code></td><td><code>D.m</code></td><td>theta 提升个数 <code>[√x,2√x]</code></td></tr>
+<tr><td><code>r, k</code></td><td><code>D.r, D.k</code></td><td>rows / columns 的秩，<code>r+1=k+m</code></td></tr>
+<tr><td><code>t</code></td><td><code>D.t</code></td><td>秩增长步长 <code>5r</code></td></tr>
+<tr><td><code>f</code></td><td><code>D.f</code></td><td><code>E</code> 的无限位个数 <code>φ(N₀)·#tops</code></td></tr>
+<tr><td><code>a</code></td><td><code>D.a</code></td><td>a-位处导数阶，<code>≈ xb</code></td></tr>
+<tr><td><code>g</code></td><td><code>D.gProd</code></td><td>rows 的水平，两素数之积</td></tr>
+<tr><td><code>N</code></td><td><code>D.N</code></td><td>columns 的水平素数，<code>log N ≈ m log b</code></td></tr>
+<tr><td><code>ϑ, θ</code></td><td><code>D.Twist</code>, family</td><td><code>U(1)</code> 的 0 权（反循环）特征、扭曲族</td></tr>
+<tr><td><code>𝖴</code></td><td><code>D.dirCost</code></td><td>一个方向的花费</td></tr>
+<tr><td><code>h_main, rem, 𝓑</code></td><td><code>mainHeight, remainder, budget</code></td><td>主量、余项、误差预算 <code>f a log³b</code></td></tr>
+<tr><td><code>𝔷</code></td><td><code>D.𝔷</code></td><td>提升链的体积（行列式）</td></tr>
+<tr><td><code>rowDim</code></td><td><code>finrank ℂ D.rows</code></td><td>目标空间维数</td></tr>
+<tr><td><code>ℓ, γ</code></td><td><code>chowlaSelbergConst</code>, Euler 常数</td><td>Selberg–Chowla 常量 <code>γ − Re L′/L(1,(·/d))</code></td></tr>
+<tr><td><code>w̄, G</code></td><td>—</td><td><code>log nominalWeight</code> 的均值、<code>log(g·rd_E/2π)</code></td></tr>
+<tr><td><code>R_M(x)</code></td><td><code>primeError d M x</code></td><td>加权非分裂素数余项</td></tr>
+<tr><td><code>tops, thick</code></td><td><code>D.tops, D.thick</code></td><td><code>≡1</code>、<code>≡−1 (mod N₀)</code> 的无限位</td></tr>
+</tbody></table>
+<hr>
+<p><em>文档结束。本文所有引理均可在 <code>grh-lean/grh-compact/src/</code> 中按给出的文件与行号核对；编译与公理审计的原始记录见同目录 <code>build_full.log</code> 与 <code>verify_grh.sh</code>。</em></p></section><section class="docpage" id="verify"><div class="banner"><h1>验证报告</h1><p>源码文件：<code>验证报告_GRH精简版.md</code>　·　本机编译验证：Lean 4.35.0 / 0 error / 0 sorry</p><a class="download" href="verify.md" download>↓ 下载 Markdown 原文</a></div><h1 id="黎曼猜想-lean-证明-本地验证报告-grh-lean-精简版">黎曼猜想 Lean 证明 · 本地验证报告（grh-lean 精简版）</h1>
+<h2 id="结论">结论</h2>
+<p><strong>在本机完整编译通过，五个定理均由 Lean 内核检查，公理集干净。</strong></p>
+<p>目标为 Anthropic 研究项目 <code>lsernau/grh-lean</code> 的精简版（<code>grh-compact/</code>，约 7.6 万行 / 794 个 <code>.lean</code> 文件），是 Levent Alpöge 黎曼猜想 Lean 证明的短版重写，同时证明广义黎曼猜想（Dirichlet L 函数）。</p>
+<h2 id="验证结果">验证结果</h2>
+<table><thead><tr><th>项目</th><th>结果</th></tr></thead><tbody>
+<tr><td>工具链</td><td>Lean 4.35.0（commit <code>eb6cafb7</code>），Windows x86_64</td></tr>
+<tr><td>Mathlib</td><td>commit <code>56a005855ea17e0b0958f73ec801ae140b0a1679</code>，4409 个预编译 olean 经官方 cache 获取</td></tr>
+<tr><td>源码完整性</td><td>grh-lean 1627 文件 + Mathlib 9397 文件，全部 SHA 校验匹配官方 tree</td></tr>
+<tr><td>编译</td><td><code>Build completed successfully (9843 jobs)</code>，<code>build_exit=0</code>，耗时 4h13m，0 错误</td></tr>
+<tr><td>编译产物</td><td>794 个源码 <code>.lean</code> → 794 个 <code>.olean</code> 一一对应</td></tr>
+<tr><td>公理审计</td><td>五定理均只依赖 <code>[propext, Classical.choice, Quot.sound]</code></td></tr>
+<tr><td><code>sorry</code> 检查</td><td>0（源码中 3 处 "admit" 均为英文注释用词）</td></tr>
+</tbody></table>
+<h2 id="五个定理及其公理">五个定理及其公理</h2>
+<p><code>lake env</code> 下用 <code>PrintAxioms.lean</code> 实测，五个定理的公理依赖完全一致：</p>
+<pre><code>'riemannHypothesis'                          depends on axioms: [propext, Classical.choice, Quot.sound]
+'riemannZeta_eq_zero_re'                     depends on axioms: [propext, Classical.choice, Quot.sound]
+'LFunction_ne_zero_of_half_lt_re'            depends on axioms: [propext, Classical.choice, Quot.sound]
+'LFunction_eq_zero_re'                       depends on axioms: [propext, Classical.choice, Quot.sound]
+'LFunction_eq_zero_re_of_isPrimitive'        depends on axioms: [propext, Classical.choice, Quot.sound]</code></pre>
+<ul><li><code>riemannHypothesis</code>：Mathlib 内建的 <code>RiemannHypothesis</code> 类型</li><li><code>riemannZeta_eq_zero_re</code>：ζ 函数非平凡零点实部均为 1/2</li><li><code>LFunction_ne_zero_of_half_lt_re</code>：Re(s) &gt; 1/2 时 L(s,χ) ≠ 0</li><li><code>LFunction_eq_zero_re</code>：0 &lt; Re(s) &lt; 1 区间内 L(s,χ) 零点实部为 1/2</li><li><code>LFunction_eq_zero_re_of_isPrimitive</code>：本原 χ 的特例</li></ul>
+<p>这三个公理是 Lean 逻辑的合法基础（命题外延性、选择公理、商类型），<strong>没有额外假设、没有 <code>sorryAx</code></strong>。</p>
+<h2 id="复现方式">复现方式</h2>
+<p>工作目录：<code>riemann/grh-lean/grh-compact/</code></p>
+<pre><code class="lang-bash"># 环境（elan 已注册 local-4.35.0，本目录已设 override）
+export PATH="$HOME/.elan/bin:$PATH" ELAN_NO_OVERRIDE_NOTICE=1
+
+lake exe cache get          # 获取 Mathlib 预编译 olean（已完成）
+lake build                  # 完整编译（已完成）
+
+# 重新验证公理（见 verify_grh.sh）
+LP=$(find .lake -type d -path '*/build/lib/lean' | paste -sd';' -)
+LEAN_PATH="$LP" lean scripts/PrintAxioms.lean</code></pre>
+<p>关键文件：</p>
+<ul><li><code>build_full.log</code>：完整编译日志（9843 jobs，末尾 <code>Build completed successfully</code>）</li><li><code>verify_grh.sh</code>：公理 + sorry + olean 一键验证脚本</li><li><code>src/Statements.lean</code>：五定理的 Mathlib 类型声明（只 import Mathlib）</li><li><code>src/Main.lean</code>：五定理的证明入口</li></ul>
+<h2 id="说明与边界">说明与边界</h2>
+<ul><li>这是对 <strong>Lean 证明</strong> 的验证：确认代码在 Lean 内核下类型检查通过、定理陈述正确、公理集干净。它验证的是"证明的形式正确性"，不是对黎曼猜想数学真理的独立判定。</li><li>原版 17.5 万文件项目（alpo.ge）因本机 40GB 内存 / 8 核限制无法完整重放，已改用等价的精简版；此前对原版完成的官方 SHA256 校验、导出声明审计、审计日志核对等仍然有效（见 <code>README_本地验证.md</code>）。</li><li>编译缓存 17GB 已落地在 <code>.lake/</code>，后续增量编译无需重来。</li></ul></section></main>
+</div>
+<footer>内容忠实于代码与项目文档 · 机器验证 ≠ 数学共同体已审阅 · slatinwine / GitHub Pages</footer>
+<script>
+(function(){
+  function show(id){
+    document.querySelectorAll('.docpage').forEach(function(p){p.classList.toggle('active', p.id===id)});
+    document.querySelectorAll('nav a.doc').forEach(function(a){a.classList.toggle('active', a.dataset.target===id)});
+    document.querySelectorAll('nav .toc').forEach(function(t){t.style.display = (t.dataset.for===id)?'block':'none'});
+    if(history.replaceState) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll('nav a.doc').forEach(function(a){
+    a.addEventListener('click',function(e){e.preventDefault();show(a.dataset.target)});
+  });
+  var h=location.hash.replace('#','');
+  if(h && document.getElementById(h) && document.getElementById(h).classList.contains('docpage')) show(h);
+  else show('intro');
+})();
+</script>
+</body>
+</html>
