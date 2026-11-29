@@ -70,7 +70,7 @@ footer{border-top:1px solid var(--line);color:var(--sub);font-size:13px;padding:
     <a href="https://github.com/slatinwine/grh-lean-guide">GitHub 仓库</a>
     <a href="https://github.com/lsernau/grh-lean">上游项目</a>
   </div></div></nav>
-  <main><section class="docpage" id="intro"><div class="banner"><h1>通俗导读</h1><p>源码文件：<code>GRH证明通俗导读_大学生版.md</code>　·　本机编译验证：Lean 4.35.0 / 0 error / 0 sorry</p><a class="download" href="intro.md" download>↓ 下载 Markdown 原文</a></div><h1 id="广义黎曼猜想的机器证明">广义黎曼猜想的机器证明</h1>
+  <main><section class="docpage" id="intro"><div class="banner"><h1>通俗导读</h1><p>源码文件：<code>GRH证明通俗导读_大学生版.md</code>　·　本机编译验证：Lean 4.35.0 / 0 error / 0 sorry</p><a class="download" href="intro.md" download>↓ 下载 Markdown 原文</a>　·　<a class="download" href="GRH%E8%AF%81%E6%98%8E%E9%80%9A%E4%BF%97%E5%AF%BC%E8%AF%BB_%E5%A4%A7%E5%AD%A6%E7%94%9F%E7%89%88.pdf" target="_blank">↓ 阅读 PDF 版</a></div><h1 id="广义黎曼猜想的机器证明">广义黎曼猜想的机器证明</h1>
 <h2 id="一份大学生也能读懂的导读">——一份大学生也能读懂的导读</h2>
 <blockquote><strong>这份文档是什么</strong>：一张地图。它带你从"黎曼猜想到底是什么"走到"这份 Lean 证明大致在干什么"，中间<strong>不要求</strong>你懂自守形式、代数数论或 p-adic Hodge 理论。凡是需要专门知识的地方，我会明确标注"这里可以当黑箱"，并告诉你黑箱放进去了什么、吐出来了什么。  <strong>这份文档不是什么</strong>：不是数学论文，不是对原证明的独立审阅，也不是详细版的缩写。它讲的是<strong>思路</strong>，精确陈述、引理编号、代码行号请查同目录的《GRH证明逐引理详解.md》。  <strong>对应代码</strong>：<code>grh-lean/grh-compact/</code>，Lean 4.35.0 + Mathlib（commit <code>56a0058…</code>），本机完整编译通过（9843 jobs / 0 错误）。</blockquote>
 <hr>
@@ -287,7 +287,7 @@ R(x) 的拉普拉斯变换有极点
 </tbody></table>
 <p>如果想看任何一步的<strong>精确陈述、证明骨架、依赖引理和代码行号</strong>，去详细版对应章节。</p>
 <hr>
-<p><em>文档结束。所有技术细节均可在 <code>grh-lean/grh-compact/</code> 中核对；编译与公理审计原始记录见同目录 <code>build_full.log</code>、<code>verify_grh.sh</code> 与《验证报告_GRH精简版.md》。</em></p></section><section class="docpage" id="detail"><div class="banner"><h1>逐引理详解</h1><p>源码文件：<code>GRH证明逐引理详解.md</code>　·　本机编译验证：Lean 4.35.0 / 0 error / 0 sorry</p><a class="download" href="detail.md" download>↓ 下载 Markdown 原文</a></div><h1 id="广义黎曼猜想的-lean-证明-逐引理详解">《广义黎曼猜想的 Lean 证明》逐引理详解</h1>
+<p><em>文档结束。所有技术细节均可在 <code>grh-lean/grh-compact/</code> 中核对；编译与公理审计原始记录见同目录 <code>build_full.log</code>、<code>verify_grh.sh</code> 与《验证报告_GRH精简版.md》。</em></p></section><section class="docpage" id="detail"><div class="banner"><h1>逐引理详解</h1><p>源码文件：<code>GRH证明逐引理详解.md</code>　·　本机编译验证：Lean 4.35.0 / 0 error / 0 sorry</p><a class="download" href="detail.md" download>↓ 下载 Markdown 原文</a>　·　<a class="download" href="GRH%E8%AF%81%E6%98%8E%E9%80%90%E5%BC%95%E7%90%86%E8%AF%A6%E8%A7%A3.pdf" target="_blank">↓ 阅读 PDF 版</a></div><h1 id="广义黎曼猜想的-lean-证明-逐引理详解">《广义黎曼猜想的 Lean 证明》逐引理详解</h1>
 <h3 id="基于-lsernau-grh-lean-精简版-grh-compact-代码的形式化证明导读">——基于 <code>lsernau/grh-lean</code> 精简版（<code>grh-compact</code>）代码的形式化证明导读</h3>
 <hr>
 <blockquote><strong>关于本文</strong>  这份文档逐条讲解 <code>grh-lean</code> 精简版（<code>grh-compact/</code>）里真实存在的 Lean 引理：每条给出<strong>精确陈述、数学直觉、证明骨架、依赖关系、在整条证明链中的位置</strong>。所有引理名、类型、行号、docstring 均来自代码本身，未编造数学结论；对数学背景的说明只做"代码注释指向哪里"的忠实转述。  <strong>重要边界（务必先读）</strong>：这是对一份<strong>形式化证明</strong>的解读，不是一篇独立的数学论文。项目自身的 README 明确写着："proofs are written to be short, not to be easy to read"，并且 "only machine-checked; no mathematician has read the proof; there is no accompanying paper"。本文试图在代码与人类可读的数学叙述之间架桥，但它不是、也不能替代数学共同体对证明的审阅。  <strong>固定版本</strong>：Lean v4.35.0；Mathlib commit <code>56a005855ea17e0b0958f73ec801ae140b0a1679</code>。本文对应的代码已在本机完整编译通过（9843 jobs，0 错误），且五个定理的公理审计结果为 <code>[propext, Classical.choice, Quot.sound]</code>。  <strong>术语约定</strong>：下文 <code>P : Parameters</code>、<code>D : Data P</code>；省略 <code>New.</code> 前缀时均在 <code>New</code> 命名空间。<code>ℂ</code> 复数，<code>s.re</code> 实部，<code>ζ</code> 为 Riemann zeta，<code>L(s,χ)</code> 为 Dirichlet L 函数。</blockquote>
@@ -668,7 +668,7 @@ theorem LFunction_eq_zero_re_of_isPrimitive : PrimitiveDirichletLZerosOnLine :=
 <tr><td><code>tops, thick</code></td><td><code>D.tops, D.thick</code></td><td><code>≡1</code>、<code>≡−1 (mod N₀)</code> 的无限位</td></tr>
 </tbody></table>
 <hr>
-<p><em>文档结束。本文所有引理均可在 <code>grh-lean/grh-compact/src/</code> 中按给出的文件与行号核对；编译与公理审计的原始记录见同目录 <code>build_full.log</code> 与 <code>verify_grh.sh</code>。</em></p></section><section class="docpage" id="verify"><div class="banner"><h1>验证报告</h1><p>源码文件：<code>验证报告_GRH精简版.md</code>　·　本机编译验证：Lean 4.35.0 / 0 error / 0 sorry</p><a class="download" href="verify.md" download>↓ 下载 Markdown 原文</a></div><h1 id="黎曼猜想-lean-证明-本地验证报告-grh-lean-精简版">黎曼猜想 Lean 证明 · 本地验证报告（grh-lean 精简版）</h1>
+<p><em>文档结束。本文所有引理均可在 <code>grh-lean/grh-compact/src/</code> 中按给出的文件与行号核对；编译与公理审计的原始记录见同目录 <code>build_full.log</code> 与 <code>verify_grh.sh</code>。</em></p></section><section class="docpage" id="verify"><div class="banner"><h1>验证报告</h1><p>源码文件：<code>验证报告_GRH精简版.md</code>　·　本机编译验证：Lean 4.35.0 / 0 error / 0 sorry</p><a class="download" href="verify.md" download>↓ 下载 Markdown 原文</a>　·　<a class="download" href="%E9%AA%8C%E8%AF%81%E6%8A%A5%E5%91%8A_GRH%E7%B2%BE%E7%AE%80%E7%89%88.pdf" target="_blank">↓ 阅读 PDF 版</a></div><h1 id="黎曼猜想-lean-证明-本地验证报告-grh-lean-精简版">黎曼猜想 Lean 证明 · 本地验证报告（grh-lean 精简版）</h1>
 <h2 id="结论">结论</h2>
 <p><strong>在本机完整编译通过，五个定理均由 Lean 内核检查，公理集干净。</strong></p>
 <p>目标为 Anthropic 研究项目 <code>lsernau/grh-lean</code> 的精简版（<code>grh-compact/</code>，约 7.6 万行 / 794 个 <code>.lean</code> 文件），是 Levent Alpöge 黎曼猜想 Lean 证明的短版重写，同时证明广义黎曼猜想（Dirichlet L 函数）。</p>
