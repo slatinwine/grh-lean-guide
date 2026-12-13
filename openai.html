@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenAI 数学仓库 12 篇新证明 · 中文整理</title>
+<meta name="description" content="OpenAI math 仓库 2026-12-11 新增 12 篇数学手稿的中文整理：扩展黎曼、abc、Schanuel 三大猜想深读，12 篇全览，两条黎曼证明路线对比与可信度边界。">
+<style>
+:root{--ink:#1f2328;--sub:#57606a;--line:#d8dee4;--bg:#ffffff;--soft:#f6f8fa;--accent:#0969da;--accent2:#8250df}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header .brand{font-weight:700;font-size:17px;letter-spacing:.02em}
+header .brand span{color:var(--accent)}
+header .meta{color:var(--sub);font-size:13px}
+header .back{margin-left:auto;font-size:13px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1400px;margin:0 auto}
+nav{position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;border-right:1px solid var(--line);padding:22px 16px 40px 22px;font-size:14px}
+nav .group{margin-bottom:26px}
+nav .group h4{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sub)}
+nav a.doc{display:block;padding:9px 12px;border-radius:6px;color:var(--ink);font-weight:600;margin-bottom:4px;cursor:pointer}
+nav a.doc:hover{background:var(--soft);text-decoration:none}
+nav a.doc.active{background:rgba(9,105,218,.09);color:var(--accent)}
+nav .doc .num{display:inline-block;width:20px;color:var(--sub);font-weight:400}
+main{min-width:0;padding:34px 48px 100px;max-width:1000px}
+.docpage{display:none}
+.docpage.active{display:block}
+.docpage h1{font-size:30px;line-height:1.35;margin:0 0 8px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.docpage h2{font-size:23px;margin:42px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.docpage h3{font-size:18px;margin:28px 0 10px}
+.docpage h4{font-size:16px;margin:22px 0 8px}
+p{margin:12px 0}
+blockquote{margin:16px 0;padding:12px 18px;background:var(--soft);border-left:4px solid var(--accent2);border-radius:0 6px 6px 0;color:#3b4046}
+blockquote p{margin:4px 0}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:14px 18px;overflow:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+code{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:rgba(175,184,193,.2);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px;display:block;overflow:auto}
+th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#fbfcfd}
+ul,ol{padding-left:26px;margin:12px 0}
+li{margin:5px 0}
+hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+.banner{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:30px}
+.banner h1{font-size:26px;border:0;padding:0;margin:0 0 8px}
+.banner p{margin:4px 0;color:var(--sub);font-size:14px}
+.banner .badges{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 11px;font-size:12px;color:var(--sub)}
+.badge.hot{border-color:var(--accent);color:var(--accent)}
+.badge.pur{border-color:var(--accent2);color:var(--accent2)}
+.star{display:inline-block;font-size:11px;border-radius:4px;padding:1px 6px;margin-left:6px;background:rgba(9,105,218,.1);color:var(--accent);font-weight:600;vertical-align:middle}
+.warn{background:#fff8f0;border-left:4px solid var(--accent2)}
+footer{border-top:1px solid var(--line);color:var(--sub);font-size:13px;padding:22px 48px;text-align:center}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 20px 60px}header{padding:12px 18px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">OpenAI <span>新证明</span> · 中文整理</div>
+  <div class="meta">math 仓库 · 2026-12-11 新增 12 篇 · 三族猜想</div>
+  <a class="back" href="index.html">← 返回 GRH Lean 导读</a>
+</header>
+<div class="layout">
+  <nav>
+    <div class="group"><h4>目录</h4>
+      <a class="doc" data-target="overview"><span class="num">0</span>总览与诚实结论</a>
+      <a class="doc" data-target="core"><span class="num">1</span>三篇核心深读</a>
+      <a class="doc" data-target="others"><span class="num">2</span>其余九篇全览</a>
+      <a class="doc" data-target="compare"><span class="num">3</span>两条黎曼路线对比</a>
+      <a class="doc" data-target="caveat"><span class="num">4</span>可信度边界</a>
+      <a class="doc" data-target="source"><span class="num">5</span>原文与来源</a>
+    </div>
+    <div class="group"><h4>关于</h4>
+      <a href="https://github.com/openai/math">OpenAI math 仓库</a>
+      <a href="https://github.com/slatinwine/grh-lean-guide">本站 GitHub</a>
+      <a href="index.html">GRH Lean 导读</a>
+    </div>
+  </nav>
+  <main>
+
+  <!-- ============ 0 总览 ============ -->
+  <section class="docpage" id="overview">
+    <div class="banner">
+      <h1>12 篇新证明，先说诚实结论</h1>
+      <p>2026-12-12，OpenAI 在一个未命名的内部模型上，往 <code>github.com/openai/math</code> 一口气挂了 12 篇手稿，宣称证明 Schanuel、abc、扩展黎曼三大猜想。</p>
+      <div class="badges">
+        <span class="badge hot">12 篇 · 3 族</span>
+        <span class="badge">748 篇手稿 / 379 族</span>
+        <span class="badge pur">约 42% 已形式化</span>
+        <span class="badge">零独立背书</span>
+      </div>
+    </div>
+
+    <h2>三句话总览</h2>
+    <ol>
+      <li><strong>12 篇分三族</strong>：382 超越数论 8 篇、383 丢番图 3 篇、384 扩展黎曼 1 篇；全部来自未公开的内部模型，官方定性为"原始研究数据，非打磨论文"。</li>
+      <li><strong>两条工具链被媒体混成了一条</strong>：黎曼与 Schanuel 走"算术张量几何"（源自 11 月矩阵乘法研究）；abc 与 Vojta 走"有效截短 Vojta 不等式 + 高度论"。所谓"一套张量几何 18 天打穿数论"是不准确的。</li>
+      <li><strong>形式化只覆盖约 42%</strong>（300/719，全库口径，截至 10-07）；这 12 篇都挂了 Lean 链接，但发布时未跑证明检查器，数学界零背书，克雷研究所的百万美元一分未发。</li>
+    </ol>
+
+    <blockquote class="warn">
+      <p><strong>定位</strong>：这是"AI 生成 + 机器形式化 + 验证成本外包给学术界"的研究数据，不是"已被数学共同体接受的定理库"。本站是中文整理与导读，不代表对证明正确性的独立判定。</p>
+    </blockquote>
+
+    <h2>12 篇全览表</h2>
+    <table>
+      <thead><tr><th>#</th><th>论文（族）</th><th>页数</th><th>日期</th><th>核心声明</th><th>工具链</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Arithmetic tensor geometry（382）</td><td>104</td><td>Dec 9</td><td>张量共享索引的"几何定价"与两类误差下界</td><td>地基</td></tr>
+        <tr><td>2</td><td>Adelic comparison for tensors &amp; Hodge filtrations（382）</td><td>~100</td><td>Dec 9</td><td>乘积公式推广到张量测量；比较 Hodge 滤过</td><td>地基</td></tr>
+        <tr><td>3</td><td>Monodromy and algebraic relations among periods（382）</td><td>125</td><td>Dec 9</td><td>周期的单幂与代数关系（被 Schanuel 反复引用）</td><td>地基</td></tr>
+        <tr><td>4</td><td><strong>Schanuel's conjecture</strong><span class="star">核心</span>（382）</td><td>21</td><td>Dec 9</td><td>e, π, log π, e^π, π^e 联合代数独立</td><td>张量几何</td></tr>
+        <tr><td>5</td><td>Mumford–Tate conjecture for abelian varieties（382）</td><td>—</td><td>Dec 9</td><td>数域上阿贝尔簇的 Mumford–Tate（每个素数 ℓ）</td><td>张量几何</td></tr>
+        <tr><td>6</td><td>Algebraic independence of odd zeta values（382）</td><td>18</td><td>Dec 9</td><td>π, ζ(3), ζ(5), … 代数独立；MZV 基</td><td>张量几何</td></tr>
+        <tr><td>7</td><td>Conjectures of Leopoldt &amp; Gross–Kuz'min（382）</td><td>—</td><td>Dec 8</td><td>p 进对数线性独立 ⇒ 代数独立；两个秩公式</td><td>p 进 Schanuel</td></tr>
+        <tr><td>8</td><td>The p-adic Schanuel conjecture（382）</td><td>—</td><td>Dec 9</td><td>完整 p 进 Schanuel（收敛圆盘内）</td><td>p 进张量几何</td></tr>
+        <tr><td>9</td><td><strong>The abc conjecture</strong><span class="star">核心</span>（383）</td><td>82</td><td>Dec 11</td><td>abc 显式界 Kε = tow₆(10¹⁵N)</td><td>Vojta/高度</td></tr>
+        <tr><td>10</td><td>Vojta's conjecture &amp; strong Bombieri–Lang（383）</td><td>—</td><td>Dec 11</td><td>有效截短 Vojta；Lang 几何猜想；强 Bombieri–Lang</td><td>Vojta/高度</td></tr>
+        <tr><td>11</td><td>Effective Zilber–Pink for mixed Shimura（383）</td><td>—</td><td>Dec 11</td><td>Pink 猜想有效形式；最优子簇次数递归上界</td><td>高度/O-极小</td></tr>
+        <tr><td>12</td><td><strong>Extended RH for Dedekind zeta</strong><span class="star">核心</span>（384）</td><td>145</td><td>Dec 3–7</td><td>所有数域的扩展黎曼猜想；K=ℚ 即经典 RH</td><td>Stepanov+张量</td></tr>
+      </tbody>
+    </table>
+    <p style="color:var(--sub);font-size:13px">"日期"为 PDF 正文首页印刷日期，均早于 12-12 的 GitHub 发布。页数按 PDF 页面标记统计。</p>
+  </section>
+
+  <!-- ============ 1 核心深读 ============ -->
+  <section class="docpage" id="core">
+    <h1>三篇核心深读</h1>
+
+    <h2>1.1 扩展黎曼猜想（145 页）</h2>
+    <blockquote><p><strong>声明</strong>：对任意数域 K，ζ_K(s) 在条带 0 &lt; Re s &lt; 1 内的每个零点都在 Re s = 1/2 上。K=ℚ 时给出经典 RH 的新证明。推论覆盖有限阶 Hecke L 函数、Artin L 函数的零点与极点。</p></blockquote>
+    <h3>证明路线（论文 §1.2）</h3>
+    <ul>
+      <li>模仿 <strong>Stepanov 方法 / Bombieri 对"曲线上的黎曼猜想"的简化证明</strong>。核心不等式模型：若整数 n 被所有 p≤M 以重数 r 整除且 log|n|≤D，则 r·Σ_{p≤M} log p ≤ D。</li>
+      <li>关键装置：用 <strong>Vandermonde 行列式</strong> n=det(y_i^j)，通过模 p 换基（Fermat 同余 a^p≡a）让每个素数 p≤M 整除 n，再用"按位换基"制造高重数。</li>
+      <li>矛盾结构：假设 RH 失败 ⇒ 右侧非平凡零点 ⇒ 显式公式给出素数和在区间并 E 上"持续超额"（log q + m^(−1+ξ)）；放大 m 倍后与 log H=(m+A)log q 对照，A→∞ 时矛盾。</li>
+      <li><strong>为什么需要张量</strong>：单个数 n 无法同时"在高素数处制造重数 m"和"在辅助素数 q 处保持秩的增量"（对应 Bombieri 的 f≢0）。算术张量几何把 log rank 换成依赖指标平面位置的量，用几何下界 vs 算术上界夹逼。</li>
+    </ul>
+    <h3>它自己承认的限定</h3>
+    <ul>
+      <li><code>Our argument does not exclude poles on the critical line</code>（不排除临界线上有极点，针对 Artin L 函数）。</li>
+      <li><code>makes no claims of priority</code>，但强调与 Alpöge 用 Claude 的路线"本质不同"、独立完成。</li>
+      <li>多处提到 Alpöge 的证明"have yet to appear"（尚未公开），精确声明只在一个 Lean 文件里。</li>
+    </ul>
+
+    <hr>
+    <h2>1.2 abc 猜想（82 页）</h2>
+    <blockquote><p><strong>声明</strong>：对互素正整数 a+b=c 且 ε&gt;0，给出 c/rad(abc)^(1+ε) 的显式上界；ε 有理时可计算最小界。</p></blockquote>
+    <ul>
+      <li>Theorem A：c ≤ max{tow₆(10¹⁵N), rad(abc)^(1+ε)}，其中 N=1+⌈1/ε⌉，tow₆ 是六层 2 的幂塔。</li>
+      <li>Theorem B/C：移动的二元型、带标记曲线上的一致高度不等式（每个素数只数一次，root discriminant 系数 1）。</li>
+      <li>Theorem D：例外高度区间个数 ≤ exp(exp(exp(C/η)))，C=10¹²。</li>
+      <li>直接证明：假设无 Kε ⇒ 存在 R≤(1−η)H 且 H 任意大的三元组 ⇒ 构造长列表与广泛分离的 height ⇒ 矛盾（受 Zhang 的多项式插值、Pasten 工作启发）。</li>
+    </ul>
+    <blockquote class="warn"><p><strong>交叉发现</strong>：abc 摘要明确写 "use the effective truncated Vojta inequality"，与扩展黎曼/Schanuel 的"算术张量几何"不是同一工具链。媒体把"一套张量几何打通三大猜想"当卖点，在 abc 这里并不准确。此外 tow₆(10¹⁵N) 是天文数字，"显式可计算" ≠ "实用可验证"。</p></blockquote>
+
+    <hr>
+    <h2>1.3 Schanuel 猜想（21 页）</h2>
+    <blockquote><p><strong>声明</strong>：若 m 个复数在 ℚ 上线性独立，则这些数及其指数中至少 m 个代数独立。这是三篇里最短，却辐射最广的一篇。</p></blockquote>
+    <h3>推论</h3>
+    <ul>
+      <li><strong>Corollary 1.2</strong>：e, π, log π, e^π, π^e 联合代数独立（"e+π 超越"只是最弱推论）。</li>
+      <li><strong>Corollary 1.3</strong>：四指数猜想及其强形式；π 与所有素数的实对数代数独立。</li>
+      <li><strong>Corollary 1.4</strong>：由 Macintyre–Wilkie 定理，实指数域 (ℝ,&lt;,+,·,exp) 的一阶理论可判定（回答 Tarski 的问题）。</li>
+    </ul>
+    <h3>证明路线</h3>
+    <ul>
+      <li>把 z 写成路径积分 z = ∫₁^{e^z} du/u（沿 u=exp(sz), 0≤s≤1）。</li>
+      <li>引入<strong>微分独立性</strong> Theorem 1.5：对任意加性 f:C→C，存在域推导 δ 使 δz − δ(e^z)/e^z = f(z)。</li>
+      <li>端点代数时：在 2-adic 相对同调里，Galois 缩放绕零圈，用"fixed line test"排除非零多项式关系；端点超越时：让端点在代数簇上变动，用 nearby analytic branches + 算术轨道估计。</li>
+    </ul>
+    <p>这就是"比黎曼还惊喜"的来源：一次收下超越数论一大片悬案。代价是 21 页的"短"把重活外包给了 104 页张量几何 + 125 页 Monodromy 两篇地基论文。</p>
+  </section>
+
+  <!-- ============ 2 其余九篇 ============ -->
+  <section class="docpage" id="others">
+    <h1>其余九篇全览</h1>
+
+    <h2>2.1 地基三篇（family 382 的工具）</h2>
+    <h3>① Arithmetic tensor geometry（104 页）</h3>
+    <p>整个体系的源头。核心是"平面谱泛函"与"两类误差下的共享索引下界"：把张量共享索引的代价定义为凸包半周长 × log(取值数)，证明即便允许一个趋于零的范数误差和一个被 2^q 整除的同余误差，构造共享索引所需的有线容量仍有下界。后来所有超越数与黎曼证明都建立在这套定价之上。</p>
+    <h3>② Adelic comparison for tensors and Hodge filtrations</h3>
+    <p>把乘积公式从标量/矩阵推广到张量测量：在每个 place 构造局部测量分布，使全局测量与局部测量期望之间的差距受张量高度控制。同时比较穿孔线上极化整变体的 Hodge 滤过——这是 Schanuel 端点超越情形的底层工具。</p>
+    <h3>③ Monodromy and algebraic relations among periods（125 页）</h3>
+    <p>证明周期矩阵的代数关系在 2-adic 单幂群的整个轨道上成立，从而单幂群维数给出周期矩阵超越次数的下界。对无几何 CM 的椭圆曲线，两周期与两准周期代数独立。Schanuel 论文大量引用它的 fixed line test（Cor 7.2）与算术轨道估计（Thm 6.1）。</p>
+
+    <h2>2.2 超越数论其余五篇（family 382）</h2>
+    <h3>Mumford–Tate conjecture for abelian varieties</h3>
+    <p>证明数域上阿贝尔簇在每个素数 ℓ 处的 Mumford–Tate 猜想：H₁(A) 的完整周期矩阵的超越次数等于 Mumford–Tate 群的维数。经特殊化和 Jossen 的约化，推广到 ℂ 有限生成子域上的 1-motive。</p>
+    <h3>Algebraic independence of odd zeta values（18 页）</h3>
+    <p>证明 π, ζ(3), ζ(5), … 在 ℚ 上代数独立；并证明由 2 和 3 组成的词索引的多重 ζ 值构成 MZV 代数的一组基——其权 w 维数恰为 1/(1−t²−t³) 中 t^w 的系数，即 Zagier 的猜想。</p>
+    <h3>Conjectures of Leopoldt and Gross–Kuz'min（Dec 8）</h3>
+    <p>证明 p 进对数线性独立 ⇒ 代数独立，任意列表中有理线性关系生成多项式关系理想；由此对每个数域、每个素数导出 Leopoldt 与 Gross–Kuz'min 的 regulator 秩公式，并证明 p 进四指数猜想。</p>
+    <h3>The p-adic Schanuel conjecture</h3>
+    <p>对收敛圆盘内的 z 证明完整 p 进 Schanuel：若 z_i 在 ℚ 上线性独立，则 2n 个数 z_i, exp_p(z_i) 中至少 n 个代数独立。这是复 Schanuel 猜想的 p 进对应版本。</p>
+
+    <h2>2.3 丢番图其余两篇（family 383）</h2>
+    <h3>Vojta's conjecture and strong Bombieri–Lang</h3>
+    <p>在数域上证明 Vojta 截短高度猜想的有效形式，对有界次数的点计算例外集与加性常数；在三标记线上得到有效 abc。还证明 Lang 几何猜想（一般型簇上非一般型子簇的并是真闭子集），导出有限生成域上的强 Bombieri–Lang。</p>
+    <h3>Effective Zilber–Pink for mixed Shimura varieties</h3>
+    <p>证明 Pink 猜想的有效形式：复混合 Shimura 簇上，最优不可约子簇的次数之和有 deg Y 的递归函数上界；在同余层连通分支上（定义于代数数上）可列出每个最优子簇及其 defect 与特殊闭包。</p>
+  </section>
+
+  <!-- ============ 3 两条路线对比 ============ -->
+  <section class="docpage" id="compare">
+    <h1>两条黎曼形式化路线对比</h1>
+    <blockquote><p><strong>关键背景</strong>：本站原有的 <code>grh-lean</code> 项目（Alpöge remark.pdf + Anthropic/Claude 路线），正是 OpenAI 扩展黎曼论文里点名"本质不同、独立完成"的那条竞争路线。这不是"旧项目 vs 新成果"，而是两条正面赛跑的证明路线第一次可以逐字对照。</p></blockquote>
+
+    <h2>身份对照表</h2>
+    <table>
+      <thead><tr><th>维度</th><th>本地 grh-lean（Alpöge/Claude）</th><th>OpenAI ERH</th></tr></thead>
+      <tbody>
+        <tr><td>来源</td><td>Alpöge remark.pdf + Anthropic/Claude</td><td>未公开内部模型（未命名）</td></tr>
+        <tr><td>证明范围</td><td>RH + Dirichlet L 的 GRH</td><td>所有数域的 Dedekind ζ 扩展 RH（更强）</td></tr>
+        <tr><td>数学主轴</td><td>theta lifts / 自守形式 / 第二矩 / Selmer / p-adic Hodge</td><td>Stepanov–Bombieri + Vandermonde + 张量谱泛函</td></tr>
+        <tr><td>核心技巧</td><td>Poincaré 级数 + seesaw 恒等式 + 行列式下界</td><td>2-adic 数字构造 + 几何下界 vs 算术上界夹逼</td></tr>
+        <tr><td>代码规模</td><td>可读版 ~30 万行 / 紧凑版 ~7.6 万行</td><td>ERH 核心定理包装仅 ~16 行</td></tr>
+        <tr><td>依赖</td><td>Mathlib @ 56a00585, Lean 4.35.0</td><td>Mathlib + OAI 自建库</td></tr>
+        <tr><td>状态</td><td>仅机器检查，无数学家通读、无配套论文</td><td>同上，且发布时未跑检查器</td></tr>
+      </tbody>
+    </table>
+
+    <h2>命题写法的关键差异</h2>
+    <p><strong>本地</strong>直接对 Mathlib 的具体函数 <code>riemannZeta s = 0 → s.re = 1/2</code> 下命题，显式排除平凡零点与极点。</p>
+    <p><strong>OpenAI</strong> 因 Mathlib 的 <code>NumberField.dedekindZeta</code> 只是 Dirichlet 级数、在 Re s≤1 取垃圾值 0，改为先定义"什么算合法延拓"再全称量化：</p>
+    <pre><code>def IsDedekindZeta (K) (Z : ℂ → ℂ) : Prop :=
+  DifferentiableOn ℂ Z {1}ᶜ ∧
+  ∀ s, 1 &lt; s.re → Z s = NumberField.dedekindZeta K s
+
+def ExtendedRiemannHypothesis (K) : Prop :=
+  ∀ Z, IsDedekindZeta K Z →
+    ∀ s, 0 &lt; s.re → s.re &lt; 1 → Z s = 0 → s.re = 1 / 2</code></pre>
+    <p>用解析延拓唯一性保证"对任意 Z"与"对真实 ζ_K"等价。这是把 RH 升级到一般数域 ERH 时绕开 Mathlib 垃圾值陷阱的关键写法。</p>
+
+    <h2>共同点与判定点</h2>
+    <ul>
+      <li>两条都是<strong>组装式</strong>证明——定理薄、引理厚，数学重量全在底层输入里。</li>
+      <li>都只过了机器检查、无数学家通读、都声明无优先权。</li>
+      <li>真正的判定点：<strong>谁先被 mathlib 接收、谁先被独立复现、克雷研究所是否启动审验</strong>，而不是谁先开发布会。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 4 可信度 ============ -->
+  <section class="docpage" id="caveat">
+    <h1>可信度：读之前先记住的 5 条</h1>
+    <ol>
+      <li><strong>零独立背书</strong>：文章发布时距报道约 2 小时，没有独立数学家盖章；克雷研究所 12-02 表态"尚未决定是否发 100 万美元"。</li>
+      <li><strong>42% 是全库口径</strong>（300/719，截至 10-07），不是"这 12 篇 42%"；新智元报道说这 12 篇都挂了 Lean 链接，两个口径不要混。</li>
+      <li><strong>未跑证明检查器</strong>：GitHub PR #8 合并记录写明准备提交时没有运行 Lean 和 Comparator；Actions 只负责锁 PR。</li>
+      <li><strong>有撤回前科</strong>：10-07 因一个符号错误撤回 3 篇代数几何手稿；12-04 "证伪四维光滑庞加莱"引发对 AI 证明标准的质疑。</li>
+      <li><strong>Lean 只保内部自洽</strong>：它验证"形式化命题 ⇔ 证明"的逻辑，不保证"形式化命题"等于"英文论文声称的猜想"——翻译链本身没被独立审计。</li>
+    </ol>
+    <blockquote class="warn"><p><strong>一句话</strong>：这批成果是"数学界的核心结论 + AI 的生成速度 + 全外包给学术界的验证成本"三样凑齐，唯独还没凑齐"被证明"这件事本身。机器验证 ≠ 数学共同体已接受。</p></blockquote>
+  </section>
+
+  <!-- ============ 5 来源 ============ -->
+  <section class="docpage" id="source">
+    <h1>原文与来源</h1>
+    <h2>一手来源</h2>
+    <ul>
+      <li>仓库主页：<a href="https://github.com/openai/math" target="_blank">github.com/openai/math</a></li>
+      <li>更新日志：<a href="https://github.com/openai/math/blob/main/history.md" target="_blank">history.md</a></li>
+      <li><a href="https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf" target="_blank">扩展黎曼论文 PDF（145 页）</a></li>
+      <li><a href="https://github.com/openai/math/blob/main/preprints/The-abc-conjecture-December-11-2026/paper.pdf" target="_blank">abc 论文 PDF（82 页）</a></li>
+      <li><a href="https://github.com/openai/math/blob/main/preprints/Schanuels-conjecture-December-11-2026/paper.pdf" target="_blank">Schanuel 论文 PDF（21 页）</a></li>
+      <li>Lean 形式化清单：<a href="https://github.com/openai/math/blob/main/lean/formalization.yaml" target="_blank">formalization.yaml</a></li>
+    </ul>
+    <h2>本地离线原文（12 篇 PDF）</h2>
+    <p>本站随附 12 篇论文 PDF 原文，放在 <code>pdfs/</code> 目录，可离线阅读：</p>
+    <ul id="pdflist"></ul>
+    <h2>交叉报道</h2>
+    <ul>
+      <li><a href="https://www.huxiu.com/article/4913057.html" target="_blank">虎嗅 · APPSO 原文</a></li>
+      <li><a href="https://news.qq.com/rain/a/20261213A04YOP00" target="_blank">腾讯新闻 · 新智元细节版</a></li>
+      <li><a href="https://www.163.com/dy/article/LE0R84SJ05568W0A.html" target="_blank">网易 · 机器之心版</a></li>
+    </ul>
+    <hr>
+    <p style="color:var(--sub);font-size:13px">整理时间：2026-12-13 · 本页为中文导读与交叉核验，内容忠实于论文自述；证明正确性以数学共同体独立审阅为准。</p>
+  </section>
+
+  </main>
+</div>
+<footer>内容忠实于论文原文与项目文档 · 机器验证 ≠ 数学共同体已审阅 · slatinwine / GitHub Pages</footer>
+<script>
+(function(){
+  function show(id){
+    document.querySelectorAll('.docpage').forEach(function(p){p.classList.toggle('active', p.id===id)});
+    document.querySelectorAll('nav a.doc').forEach(function(a){a.classList.toggle('active', a.dataset.target===id)});
+    if(history.replaceState) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll('nav a.doc').forEach(function(a){
+    a.addEventListener('click',function(e){e.preventDefault();show(a.dataset.target)});
+  });
+  var h=location.hash.replace('#','');
+  if(h && document.getElementById(h) && document.getElementById(h).classList.contains('docpage')) show(h);
+  else show('overview');
+
+  var pdfs=[
+    "Arithmetic-tensor-geometry-December-11-2026",
+    "Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026",
+    "Monodromy-and-algebraic-relations-among-periods-December-11-2026",
+    "Schanuels-conjecture-December-11-2026",
+    "The-Mumford-Tate-conjecture-for-abelian-varieties-December-11-2026",
+    "Algebraic-independence-of-odd-zeta-values-December-11-2026",
+    "The-conjectures-of-Leopoldt-and-Gross-Kuzmin-December-11-2026",
+    "The-p-adic-Schanuel-conjecture-December-11-2026",
+    "The-abc-conjecture-December-11-2026",
+    "Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026",
+    "Effective-Zilber-Pink-for-mixed-Shimura-varieties-December-11-2026",
+    "The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026"
+  ];
+  var ul=document.getElementById('pdflist');
+  if(ul){pdfs.forEach(function(n){var li=document.createElement('li');var a=document.createElement('a');
+    a.href='pdfs/'+n+'.pdf';a.target='_blank';a.textContent=n.replace(/-December-11-2026/,'');
+    li.appendChild(a);ul.appendChild(li)})}
+})();
+</script>
+</body>
+</html>
